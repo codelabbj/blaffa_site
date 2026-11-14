@@ -1,15 +1,13 @@
 "use client"
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import TransactionHistory from '@/components/TransactionHistory';
-import { useTranslation } from 'react-i18next';
-// import Footer from '@/components/footer';
-import { useTheme } from '../../components/ThemeProvider';
 import api from '@/lib/axios';
-import { transformDriveLink, formatWhatsAppLink } from '@/lib/link-utils';
-
+import { formatWhatsAppLink } from '@/lib/link-utils';
+import { getCache, CACHE_KEYS } from '@/lib/cache';
+import NotificationBadge from '@/components/NotificationBadge';
 import {
   MessageCircle,
   X,
@@ -17,18 +15,18 @@ import {
   Send,
   Headset,
   Bot,
+  Bell,
+  Ticket,
+  Coins,
+  ArrowDownLeft,
+  ArrowUpRight,
 } from 'lucide-react';
-
+import { Card, IconTile, type TileTone } from '@/components/ui/kit';
 import Advertisement_Hero from '../../components/Advertisement_Hero';
 import AndroidDownloadButton from '../../components/AndroidDownloadButton';
 import { SupportChatbot } from '@/components/SupportChatbot';
 
-
-
-
 export default function Dashboard() {
-  const { t } = useTranslation();
-  const [isLoading, setIsLoading] = useState(true);
   const [isContactMenuOpen, setIsContactMenuOpen] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [telegramUrl, setTelegramUrl] = useState('');
@@ -41,14 +39,12 @@ export default function Dashboard() {
   const [depositEnable, setDepositEnable] = useState(true);
   const [withdrawEnable, setWithdrawEnable] = useState(true);
   const [couponEnable, setCouponEnable] = useState(true);
-  const { theme } = useTheme();
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.classList.toggle('dark', savedTheme === 'dark');
   }, []);
 
-  // Fetch settings to get links and configurations
   useEffect(() => {
     const fetchSettings = async () => {
       try {
@@ -101,225 +97,164 @@ export default function Dashboard() {
     fetchSettings();
   }, []);
 
-  // Simulates loading state
-  useEffect(() => {
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
-  }, []);
+  const profile = getCache<any>(CACHE_KEYS.USER_PROFILE);
+  const firstName: string = (profile?.first_name || '').trim();
+  const initials = ((profile?.first_name?.[0] || '') + (profile?.last_name?.[0] || '')).toUpperCase() || 'B';
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+
+  const sheetItem = 'soft-press flex items-center gap-3 rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] py-2.5 pl-4 pr-2.5 text-[15px] font-semibold text-[var(--ink)] shadow-[var(--soft-shadow-lift)] whitespace-nowrap';
 
   return (
-    <div className={`min-h-screen ${theme.colors.a_background} font-sans relative flex flex-col`}>
-      {/* Loading overlay */}
-      {isLoading && (
-        <div className={`fixed inset-0 ${theme.mode === 'dark' ? 'bg-slate-950' : 'bg-white'} z-[100] flex items-center justify-center`}>
-          <div className="flex flex-col items-center gap-3">
-            <div className={`w-12 h-12 border-4 ${theme.mode === 'dark' ? 'border-neutral-800' : 'border-neutral-100'} border-t-blue-600 rounded-full animate-spin`}></div>
-            <p className={`${theme.mode === 'dark' ? 'text-neutral-400' : 'text-neutral-500'} font-medium`}>Blaffa...</p>
+    <div className="relative flex min-h-screen flex-col bg-[var(--soft-bg)] text-[var(--ink)]">
+      <header className="sticky top-0 z-40 bg-[var(--soft-bg)]/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
+        <div className="flex items-center gap-3 px-5 py-3">
+          <Link href="/profile" className="soft-press flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1f4e9c] text-[15px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(31,78,156,0.6)]">
+            {initials}
+          </Link>
+          <div className="min-w-0 flex-1 animate-soft-rise">
+            <p className="text-[13px] text-[var(--ink-3)]">{greeting} 👋</p>
+            <p className="truncate text-[17px] font-semibold tracking-tight">{firstName || 'Bienvenue sur Blaffa'}</p>
           </div>
-        </div>
-      )}
-
-      {/* Dashboard Header - Clean & Premium */}
-      <header className={`sticky top-0 z-50 ${theme.colors.a_background} pt-[env(safe-area-inset-top)] border-b ${theme.mode === 'dark' ? 'border-slate-800' : 'border-transparent'}`}>
-        <div className="w-full px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center">
-            <div className="relative">
-              <Image src="/logo.jpg" alt="BLAFFA Logo" width={65} height={65} className="object-contain" />
-            </div>
-          </div>
-
-          {/* Right Icons */}
-          <div className="flex items-center gap-4">
-            <Link href="/contact" className={`${theme.mode === 'dark' ? 'text-white' : 'text-neutral-800'}`}>
-              <Headset className="w-6 h-6 stroke-[1.5]" />
-            </Link>
-            <Link href="/notifications" className="relative text-red-500">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-              <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-sm">
-                2
-              </span>
-            </Link>
-          </div>
+          <Link href="/contact" aria-label="Support" className="soft-press flex h-11 w-11 items-center justify-center rounded-full bg-[var(--soft-surface)] text-[var(--ink-2)] shadow-[var(--soft-shadow)]">
+            <Headset className="h-5 w-5" strokeWidth={1.8} />
+          </Link>
+          <Link href="/notifications" aria-label="Notifications" className="soft-press relative flex h-11 w-11 items-center justify-center rounded-full bg-[var(--soft-surface)] text-[var(--ink-2)] shadow-[var(--soft-shadow)]">
+            <Bell className="h-5 w-5 animate-soft-wiggle" strokeWidth={1.8} />
+            <NotificationBadge />
+          </Link>
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-grow pb-32">
-        <div className="px-6 space-y-8">
-          <div className="flex justify-center md:justify-end mt-4">
+        <div className="space-y-7 px-5 pt-1 stagger">
+          <div className="flex justify-center md:justify-end">
             <AndroidDownloadButton downloadLink={downloadApkLink} />
           </div>
-          {/* Hero Banner Area */}
-          <div className="mt-2 rounded-3xl overflow-hidden shadow-sm">
-            <Advertisement_Hero />
-          </div>
 
-          {/* Action Buttons Section */}
+          <Advertisement_Hero />
+
+          {(depositEnable || withdrawEnable || couponEnable) && (
+            <Card className="flex justify-around px-2 py-4">
+              {depositEnable && (
+                <QuickAction href="/deposit" label="Dépôt" tone="ok" icon={<ArrowDownLeft className="h-6 w-6" strokeWidth={2.2} />} />
+              )}
+              {withdrawEnable && (
+                <QuickAction href="/withdraw" label="Retrait" tone="bad" icon={<ArrowUpRight className="h-6 w-6" strokeWidth={2.2} />} />
+              )}
+              {couponEnable && (
+                <QuickAction href="/coupon" label="Coupon" tone="warn" icon={<Ticket className="h-6 w-6" strokeWidth={1.9} />} />
+              )}
+            </Card>
+          )}
+
           {cryptoEnable && (
-            <div className={`mt-2 bg-transparent border-b ${theme.mode === 'dark' ? 'border-slate-800' : 'border-neutral-100'} rounded-none p-6`}>
-              <div className="flex gap-4">
-                {/* Achat Button */}
-                <Link
-                  href="/crypto/buy"
-                  className="flex-1 bg-[#144692] text-white rounded-2xl py-3 flex items-center justify-center gap-2 active:scale-95 transition-transform"
-                >
-                  <BitcoinIcon className="w-5 h-5" />
-                  <span className="text-base font-bold">Achat</span>
-                </Link>
-
-                {/* Vente Button */}
-                <Link
-                  href="/crypto/sell"
-                  className={`flex-1 bg-transparent border-2 border-[#144692] text-[#144692] rounded-2xl py-3 flex items-center justify-center gap-2 active:scale-95 transition-transform`}
-                >
-                  <BitcoinIcon className="w-5 h-5" />
-                  <span className="text-base font-bold">Vente</span>
-                </Link>
-              </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Link href="/crypto/buy" className="soft-press flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1f4e9c] text-[14px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(31,78,156,0.5)]">
+                <BitcoinIcon className="h-[18px] w-[18px]" /> Achat crypto
+              </Link>
+              <Link href="/crypto/sell" className="soft-press flex h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--info-tint)] text-[14px] font-semibold text-[var(--info)]">
+                <Coins className="h-[18px] w-[18px]" /> Vente crypto
+              </Link>
             </div>
           )}
 
-          {/* Activity Center */}
-          <section className="mt-8 px-2">
-            <h2 className={`text-xl font-semibold ${theme.mode === 'dark' ? 'text-white' : 'text-neutral-900'} mb-8 tracking-tight`}>Centre d&apos; activite</h2>
-            <div className="flex justify-between items-start">
-              {/* Depot */}
-              {depositEnable && (
-                <Link href="/deposit" className="flex flex-col items-center gap-3">
-                  <div className={`w-16 h-16 rounded-full ${theme.mode === 'dark' ? 'bg-red-500/10 border border-red-500/20' : 'bg-[#fdf2f2]'} flex items-center justify-center active:scale-90 transition-transform`}>
-                    <svg className="w-7 h-7 text-[#f36b6b] rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="1.2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
-                    </svg>
-                  </div>
-                  <span className={`text-sm font-semibold ${theme.mode === 'dark' ? 'text-white' : 'text-neutral-800'}`}>Depôt</span>
-                </Link>
-              )}
-
-              {/* Retrait */}
-              {withdrawEnable && (
-                <Link href="/withdraw" className="flex flex-col items-center gap-3">
-                  <div className={`w-16 h-16 rounded-full ${theme.mode === 'dark' ? 'bg-red-500/10 border border-red-500/20' : 'bg-[#fdf2f2]'} flex items-center justify-center active:scale-90 transition-transform`}>
-                    <svg className="w-7 h-7 text-[#f36b6b]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.2}>
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
-                    </svg>
-                  </div>
-                  <span className={`text-sm font-semibold ${theme.mode === 'dark' ? 'text-white' : 'text-neutral-800'}`}>Retrait</span>
-                </Link>
-              )}
-
-              {/* Coupon */}
-              {couponEnable && (
-                <Link href="/coupon" className="flex flex-col items-center gap-3">
-                  <div className={`w-16 h-16 rounded-full ${theme.mode === 'dark' ? 'bg-red-500/10 border border-red-500/20' : 'bg-[#fdf2f2]'} flex items-center justify-center active:scale-90 transition-transform`}>
-                    <svg className="w-7 h-7 text-[#f36b6b]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-                      <path d="M14 6H4a2 2 0 00-2 2v8a2 2 0 002 2h10l6-6-6-6z" />
-                      <path d="M16 12h.01" strokeWidth={2} strokeLinecap="round" />
-                      <path d="M6 10l4 4m0-4l-4 4" strokeWidth={1} />
-                      <circle cx="6" cy="10" r="0.5" />
-                      <circle cx="10" cy="14" r="0.5" />
-                    </svg>
-                  </div>
-                  <span className={`text-sm font-semibold ${theme.mode === 'dark' ? 'text-white' : 'text-neutral-800'}`}>Coupon</span>
-                </Link>
-              )}
-            </div>
-          </section>
-
-          {/* Recent Activities */}
           <section>
             <TransactionHistory />
           </section>
         </div>
       </main>
 
-      {/* Floating Action Button (FAB) - Chat */}
       {(chatbotEnabled || (telegramEnabled && telegramUrl) || (whatsappEnabled && whatsappUrl)) && (
-      <div className="fixed bottom-24 right-6 z-40">
-        <button
-          onClick={() => setIsContactMenuOpen(!isContactMenuOpen)}
-          className="w-14 h-14 bg-[#002d72] rounded-full flex items-center justify-center shadow-2xl transition-transform active:scale-90 overflow-hidden"
-        >
-          {isContactMenuOpen ? (
-            <X className="w-6 h-6 text-white" />
-          ) : (
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" fill="white" />
-              <rect x="6" y="6" width="12" height="2" rx="1" fill="#002d72" />
-              <rect x="6" y="10" width="12" height="2" rx="1" fill="#002d72" />
-              <rect x="6" y="14" width="8" height="2" rx="1" fill="#002d72" />
-            </svg>
+        <div className="fixed bottom-24 right-5 z-40">
+          {isContactMenuOpen && (
+            <button
+              type="button"
+              aria-label="Fermer"
+              className="fixed inset-0 -z-10 bg-black/20 animate-in fade-in duration-200"
+              onClick={() => setIsContactMenuOpen(false)}
+            />
           )}
-        </button>
+          <button
+            onClick={() => setIsContactMenuOpen(!isContactMenuOpen)}
+            aria-label="Contacter le support"
+            className={`soft-press flex h-14 w-14 items-center justify-center rounded-full bg-[#1f4e9c] text-white shadow-[0_10px_26px_-8px_rgba(31,78,156,0.6)] ${isContactMenuOpen ? '' : 'animate-soft-breathe'}`}
+          >
+            <span className={`transition-transform duration-300 ${isContactMenuOpen ? 'rotate-90' : 'rotate-0'}`}>
+              {isContactMenuOpen ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" strokeWidth={2} />}
+            </span>
+          </button>
 
-        {isContactMenuOpen && (
-          <div className="absolute bottom-20 right-0 flex flex-col items-end gap-3 mb-4 animate-in fade-in slide-in-from-bottom-5">
-            {chatbotEnabled && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsContactMenuOpen(false);
-                  setIsChatOpen(true);
-                }}
-                className={`${theme.mode === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-neutral-200 text-neutral-800'} border px-5 py-3 rounded-2xl shadow-lg flex items-center gap-2 font-bold whitespace-nowrap`}
-              >
-                <span>Assistant IA</span>
-                <Bot className="w-5 h-5 text-[#144692]" />
-              </button>
-            )}
-            {telegramEnabled && telegramUrl ? (
-              <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={`${theme.mode === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-neutral-200 text-neutral-800'} border px-5 py-3 rounded-2xl shadow-lg flex items-center gap-2 font-bold whitespace-nowrap`}>
-                <span>Telegram</span>
-                <Send className="w-5 h-5 text-blue-500" />
-              </a>
-            ) : null}
-            {whatsappEnabled && whatsappUrl ? (
-              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={`${theme.mode === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-neutral-200 text-neutral-800'} border px-5 py-3 rounded-2xl shadow-lg flex items-center gap-2 font-bold whitespace-nowrap`}>
-                <span>WhatsApp</span>
-                <div className="w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center">
-                  <Image src="/whatsapp.png" width={16} height={16} alt="WA" />
-                </div>
-              </a>
-            ) : null}
-          </div>
-        )}
-      </div>
+          {isContactMenuOpen && (
+            <div className="absolute bottom-[70px] right-0 flex flex-col items-end gap-2.5 stagger">
+              {chatbotEnabled && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsContactMenuOpen(false);
+                    setIsChatOpen(true);
+                  }}
+                  className={sheetItem}
+                >
+                  Assistant IA
+                  <IconTile tone="info" size={34}><Bot className="h-[18px] w-[18px]" /></IconTile>
+                </button>
+              )}
+              {telegramEnabled && telegramUrl ? (
+                <a href={telegramUrl} target="_blank" rel="noopener noreferrer" className={sheetItem}>
+                  Telegram
+                  <IconTile tone="info" size={34}><Send className="h-[18px] w-[18px]" /></IconTile>
+                </a>
+              ) : null}
+              {whatsappEnabled && whatsappUrl ? (
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={sheetItem}>
+                  WhatsApp
+                  <IconTile tone="ok" size={34}><Image src="/whatsapp.png" width={18} height={18} alt="" /></IconTile>
+                </a>
+              ) : null}
+            </div>
+          )}
+        </div>
       )}
 
       {isChatOpen && chatbotEnabled && (
-        <div className="fixed inset-0 z-[60] flex flex-col justify-end bg-black/50">
-          <div
-            className={`w-full max-w-lg mx-auto flex flex-col ${theme.mode === 'dark' ? 'bg-slate-900' : 'bg-white'} rounded-t-[2rem] shadow-2xl h-[min(78vh,640px)] max-h-[calc(100dvh-env(safe-area-inset-top)-4.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.5rem)]`}
-          >
-            <div className="shrink-0 flex items-center justify-between px-4 pt-4 pb-2">
-              <div>
-                <p className={`font-bold text-lg ${theme.mode === 'dark' ? 'text-white' : 'text-neutral-900'}`}>
-                  Assistant IA
+        <div className="fixed inset-0 z-[60] flex flex-col justify-end bg-black/40 animate-in fade-in duration-200">
+          <div className="mx-auto flex h-[min(78vh,640px)] max-h-[calc(100dvh-env(safe-area-inset-top)-4.5rem)] w-full max-w-lg flex-col rounded-t-[28px] bg-[var(--soft-surface)] pb-[calc(env(safe-area-inset-bottom)+0.5rem)] shadow-2xl animate-in slide-in-from-bottom-10 duration-300">
+            <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-[var(--soft-line)]" />
+            <div className="flex shrink-0 items-center gap-3 px-4 pb-2 pt-3">
+              <IconTile tone="info" size={40}><Bot className="h-5 w-5" /></IconTile>
+              <div className="flex-1">
+                <p className="text-[16px] font-semibold text-[var(--ink)]">Assistant IA</p>
+                <p className="flex items-center gap-1.5 text-[12.5px] text-[var(--ok)]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" /> En ligne
                 </p>
-                <p className="text-sm text-gray-500">Tapez votre message en bas</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsChatOpen(false)}
-                className="w-10 h-10 border border-gray-200 dark:border-slate-700 rounded-xl flex items-center justify-center"
+                className="soft-press flex h-10 w-10 items-center justify-center rounded-full bg-[var(--soft-muted)] text-[var(--ink-2)]"
                 aria-label="Fermer"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 min-h-0 px-3 pb-2">
-              <SupportChatbot
-                hideHeader
-                pageKey="dashboard"
-                route="/dashboard"
-                screenTitle="Dashboard"
-              />
+            <div className="min-h-0 flex-1 px-3 pb-2">
+              <SupportChatbot hideHeader pageKey="dashboard" route="/dashboard" screenTitle="Dashboard" />
             </div>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+function QuickAction({ href, label, icon, tone }: { href: string; label: string; icon: React.ReactNode; tone: TileTone }) {
+  return (
+    <Link href={href} className="soft-press group flex flex-1 flex-col items-center gap-2 rounded-2xl px-1 py-1">
+      <IconTile tone={tone} size={58} className="rounded-[20px] transition-transform duration-300 group-hover:-translate-y-0.5 group-active:scale-90">
+        {icon}
+      </IconTile>
+      <span className="text-center text-[13.5px] font-semibold leading-tight text-[var(--ink)]">{label}</span>
+    </Link>
   );
 }

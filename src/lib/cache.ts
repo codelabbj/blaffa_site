@@ -16,13 +16,24 @@ const DEFAULT_TTL_MS = 5 * 60 * 1000;
 
 export const CACHE_KEYS = {
   SETTINGS: 'settings',
+  USER_PROFILE: 'user_profile',
+  USER_STATUS: 'user_status',
   DEPOSIT_PLATFORMS: 'deposit_platforms',
   WITHDRAW_PLATFORMS: 'withdraw_platforms',
-  COUPON_PLATFORMS: 'coupon_platforms',
-  NOTIFICATIONS: 'notifications',
+  DEPOSIT_NETWORKS: 'deposit_networks',
+  WITHDRAW_NETWORKS: 'withdraw_networks',
+  PAYMENT_NETWORKS: 'payment_networks',
+  SAVED_IDS: 'saved_ids',
+  CRYPTOS_BUY: 'cryptos_buy',
+  CRYPTOS_SALE: 'cryptos_sale',
+  CRYPTO_NETWORKS: 'crypto_networks',
+  USER_PHONES: 'user_phones',
   RECENT_TRANSACTIONS: 'recent_transactions',
+  NOTIFICATIONS: 'notifications',
+  COUPONS: 'coupons',
+  COUPON_PLATFORMS: 'coupon_platforms',
   ADVERTISEMENTS: 'advertisements',
-  USER_PROFILE: 'user_profile',
+  ALL_NETWORKS: 'all_networks',
 };
 
 // Migration : purge l'ancien cache disque des versions précédentes.

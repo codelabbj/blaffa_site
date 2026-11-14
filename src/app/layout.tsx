@@ -41,11 +41,12 @@
 'use client';
 
 import React, { Suspense, useEffect, useRef } from 'react';
-import { ThemeProvider } from '../components/ThemeProvider';
+import { ThemeProvider, useTheme } from '../components/ThemeProvider';
 import { WebSocketProvider } from '../context/WebSocketContext';
 import { usePathname } from 'next/navigation';
 import { I18nextProvider } from 'react-i18next';
 import { initializeI18n } from '../../i18n';
+import { cn } from '@/lib/utils';
 import "./globals.css";
 
 // Initialize i18n
@@ -58,6 +59,7 @@ import { QueryProvider } from '../providers/QueryProvider';
 function LayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const pushInitRef = useRef(false);
+  const { theme } = useTheme();
 
   useEffect(() => {
     const lang = localStorage.getItem('i18nextLng') || 'fr';
@@ -82,9 +84,11 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   const showBottomNav = ['/', '/dashboard', '/notifications', '/all_transactions', '/profile'].includes(pathname || '');
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main className={`flex-grow ${showBottomNav ? 'pb-16' : ''}`}>
-        {children}
+    <div className={cn('min-h-screen flex flex-col', theme.colors.a_background)}>
+      <main className={`flex-grow ${showBottomNav ? 'pb-20' : ''}`}>
+        <div key={pathname} className="page-enter">
+          {children}
+        </div>
       </main>
       {showBottomNav && <BottomNavbar />}
       <NotificationChannelDialog />

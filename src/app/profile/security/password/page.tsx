@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Head from 'next/head';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, Lock, Eye, EyeOff, Save } from 'lucide-react';
+import { Lock, Eye, EyeOff, Save, ShieldCheck } from 'lucide-react';
+import { FieldLabel, IconTile, PageHeader, PrimaryButton, Screen, TextField } from '@/components/ui/kit';
 import { useTheme } from '@/components/ThemeProvider';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -94,79 +95,56 @@ export default function ChangePassword() {
         }
     };
 
+    const fields = [
+        { id: 'current', label: 'Mot de passe actuel', name: 'currentPassword' },
+        { id: 'new', label: 'Nouveau mot de passe', name: 'newPassword' },
+        { id: 'confirm', label: 'Confirmer le nouveau mot de passe', name: 'confirmPassword' },
+    ];
+
     return (
-        <div className={`min-h-screen ${theme.mode === 'dark' ? 'bg-slate-900' : 'bg-white'} pb-24 pt-[env(safe-area-inset-top)]`}>
+        <Screen>
             <Head>
                 <title>{t("Modifier le mot de passe")}</title>
             </Head>
+            <PageHeader title="Mot de passe" backHref="/profile" />
 
-            <div className="bg-[#003399] pt-14 pb-12 px-6 rounded-b-[3rem] relative mb-8 shadow-2xl overflow-hidden">
-                <div className="max-w-lg mx-auto flex items-center relative">
-                    <button
-                        onClick={() => router.push('/profile')}
-                        className="text-white hover:opacity-70 transition-opacity shrink-0"
-                    >
-                        <ChevronLeft size={32} />
-                    </button>
-                    <h2 className="text-white text-xl md:text-2xl font-bold flex-1 text-center pr-8">
-                        Modifier le mot de passe
-                    </h2>
+            <form onSubmit={handleUpdatePassword} className="mx-auto max-w-lg space-y-4 px-5 pb-24 pt-3 stagger">
+                <div className="pb-2 text-center">
+                    <IconTile tone="info" size={56} className="mx-auto rounded-[20px]"><ShieldCheck className="h-7 w-7" /></IconTile>
+                    <p className="mx-auto mt-3 max-w-[280px] text-[14px] text-[var(--ink-2)]">Choisissez un mot de passe solide que vous n&apos;utilisez nulle part ailleurs.</p>
                 </div>
-            </div>
-
-            <form onSubmit={handleUpdatePassword} className="px-5 space-y-8 max-w-lg mx-auto">
-                <div className="mb-6">
-                    <h4 className="text-[#002266] dark:text-blue-300 text-xl font-extrabold">Informations de sécurité</h4>
-                    <p className="text-gray-400 text-xs mt-1">Gérez la protection de votre compte</p>
-                </div>
-
-                <div className="space-y-7">
-                    {[
-                        { id: 'current', label: 'Mot de passe actuel', name: 'currentPassword' },
-                        { id: 'new', label: 'Nouveau mot de passe', name: 'newPassword' },
-                        { id: 'confirm', label: 'Confirmer le mot de passe', name: 'confirmPassword' }
-                    ].map((field) => (
-                        <div key={field.id} className="relative group">
-                            <label className={`absolute -top-3 left-5 px-1.5 ${theme.colors.d_text} opacity-60 text-xs font-bold ${theme.mode === 'dark' ? 'bg-slate-900' : 'bg-white'} group-focus-within:text-blue-600 transition-colors z-10`}>
-                                {field.label}
-                            </label>
-                            <div className={`flex items-center ${theme.mode === 'dark' ? 'bg-slate-900' : 'bg-white'} border ${theme.mode === 'dark' ? 'border-slate-800' : 'border-gray-100'} rounded-2xl p-3.5 shadow-sm focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all`}>
-                                <div className={`w-11 h-11 rounded-xl ${theme.mode === 'dark' ? 'bg-blue-900/20' : 'bg-blue-50'} flex items-center justify-center mr-4 shrink-0`}>
-                                    <Lock className="text-blue-600 dark:text-blue-400" size={22} />
-                                </div>
-                                <div className="flex-1 relative flex items-center min-w-0">
-                                    <input
-                                        type={showPassword[field.id as keyof typeof showPassword] ? "text" : "password"}
-                                        name={field.name}
-                                        placeholder="••••••••"
-                                        value={formData[field.name as keyof typeof formData]}
-                                        onChange={handleChange}
-                                        className={`flex-1 text-lg font-bold bg-transparent outline-none ${theme.colors.text} pr-9 min-w-0`}
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => togglePasswordVisibility(field.id as keyof typeof showPassword)}
-                                        className="absolute right-0 top-1/2 -translate-y-1/2 p-2 text-gray-400 hover:text-blue-600 transition-colors"
-                                    >
-                                        {showPassword[field.id as keyof typeof showPassword] ? <EyeOff size={20} /> : <Eye size={20} />}
-                                    </button>
-                                </div>
+                {fields.map((field) => {
+                    const visible = showPassword[field.id as keyof typeof showPassword];
+                    return (
+                        <div key={field.id}>
+                            <FieldLabel>{field.label}</FieldLabel>
+                            <div className="relative">
+                                <Lock className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[var(--ink-3)]" />
+                                <TextField
+                                    type={visible ? 'text' : 'password'}
+                                    name={field.name}
+                                    placeholder="••••••••"
+                                    value={formData[field.name as keyof typeof formData]}
+                                    onChange={handleChange}
+                                    className="pl-11 pr-12"
+                                    required
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => togglePasswordVisibility(field.id as keyof typeof showPassword)}
+                                    aria-label={visible ? 'Masquer' : 'Afficher'}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[var(--ink-3)] transition hover:bg-[var(--soft-muted)]"
+                                >
+                                    {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
                             </div>
                         </div>
-                    ))}
-                </div>
-
-                <div className="pt-4">
-                    <button
-                        type="submit"
-                        className="w-full bg-[#003399] text-white py-5 rounded-2xl flex items-center justify-center gap-3 text-lg font-bold shadow-xl shadow-blue-900/20 active:scale-[0.98] transition-all"
-                    >
-                        <Save size={24} />
-                        Enregistrer
-                    </button>
+                    );
+                })}
+                <div className="pt-3">
+                    <PrimaryButton type="submit" icon={<Save className="h-5 w-5" />}>Enregistrer</PrimaryButton>
                 </div>
             </form>
-        </div>
+        </Screen>
     );
 }

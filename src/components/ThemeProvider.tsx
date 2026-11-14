@@ -46,18 +46,17 @@ const themes: Record<ThemeMode, Theme> = {
   light: {
     mode: 'light',
     colors: {
-      primary: '#0070f3',
+      primary: '#1f4e9c',
       secondary: '#0ea5e9',
-      s_text: 'text-blue-600',
+      s_text: 'text-[#1f4e9c]',
       d_text: 'text-slate-900',
-      s_background: 'from-slate-100/80 to-slate-200/80',
-      sl_background: 'bg-slate-100',
-      c_background: 'bg-slate-100/50',
-      // a_background: 'from-slate-100 via-blue-100 to-slate-50',
-      background: 'bg-slate-50',
+      s_background: 'bg-white',
+      sl_background: 'bg-[#eef1f7]',
+      c_background: 'bg-[#f1f3f9]',
+      background: 'bg-[#f6f7fb]',
       text: 'text-neutral-900',
-      a_background: 'bg-white',
-      accent: '#8b5cf6',
+      a_background: 'bg-[#f6f7fb]',
+      accent: '#f07a6a',
       hover: 'hover:bg-gray-100'
     },
     values: {
@@ -77,18 +76,17 @@ const themes: Record<ThemeMode, Theme> = {
   dark: {
     mode: 'dark',
     colors: {
-      primary: '#3b82f6',
+      primary: '#7ea6ee',
       secondary: '#0ea5e9',
-      s_text: 'text-blue-300',
+      s_text: 'text-[#9bbaf3]',
       d_text: 'text-slate-300',
-      s_background: 'from-slate-800/80 to-slate-700/80',
-      sl_background: 'bg-slate-900',
-      c_background: 'bg-slate-800/50',
-      // a_background: 'from-slate-900 via-blue-900 to-slate-800',
-      a_background: 'bg-slate-900',
-      background: 'bg-slate-800',
+      s_background: 'bg-[#161d30]',
+      sl_background: 'bg-[#121a2c]',
+      c_background: 'bg-[#1a2236]',
+      a_background: 'bg-[#0f1525]',
+      background: 'bg-[#161d30]',
       text: 'text-white',
-      accent: '#a78bfa',
+      accent: '#f39a8d',
       hover: 'hover:bg-gray-700'
     },
     values: {

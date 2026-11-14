@@ -1,15 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { ArrowDownLeft, ArrowUpRight, X, Activity, Copy, CheckCircle, Clock, XCircle, AlertCircle, ChevronRight, Smartphone, Phone, CreditCard, Hash, Calendar, } from 'lucide-react';
+import { Receipt } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-//import Footer from '../components/footer';
-import { useTranslation } from 'react-i18next';
-import { useTheme } from './ThemeProvider';
 import api from '@/lib/axios';
 import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
 import { useWebSocket } from '@/context/WebSocketContext';
-import { TransactionRowsSkeleton } from '@/components/skeletons/PageSkeletons';
+import { Card, EmptyState, SectionTitle, TransactionRow, TransactionRowSkeleton } from '@/components/ui/kit';
 
 // Define the App interface
 interface App {
@@ -116,32 +114,13 @@ export default function TransactionHistory() {
   const [transactions, setTransactions] = useState<HistoricItem[]>(() => getCache<HistoricItem[]>(CACHE_KEYS.RECENT_TRANSACTIONS) || []);
   const [loading, setLoading] = useState(() => !getCache(CACHE_KEYS.RECENT_TRANSACTIONS));
   const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
+  const [page] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const { t } = useTranslation();
-  const { theme } = useTheme();
   const router = useRouter();
 
   const { addMessageHandler } = useWebSocket();
   // Transactions map to track unique transactions
   const transactionsMapRef = useRef(new Map());
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-
-  // Format date from ISO string to readable format
-  const formatDate = (isoDate: string) => {
-    const date = new Date(isoDate);
-    return date.toLocaleDateString('fr-FR', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-      timeZone: 'UTC'
-    });
-  };
 
   // Build API URL based on filters and pagination
   const getApiUrl = (pageNumber: number, activeFilter: string) => {
@@ -409,234 +388,42 @@ export default function TransactionHistory() {
     return () => clearInterval(intervalId);
   }, [transactions]);
 
-  // Handle scroll for infinite loading
-  const handleScroll = () => {
-    if (!scrollContainerRef.current || loading || !hasMore) return;
-
-    const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
-    if (scrollTop + clientHeight >= scrollHeight - 50) {
-      const nextPage = page + 1;
-      setPage(nextPage);
-      fetchTransactions(nextPage, 'all');
-    }
-  };
-
-
-
-
   // Show transaction details in page
   const openTransactionDetails = (transaction: HistoricItem) => {
     router.push(`/transaction/detail?id=${transaction.transaction.id}`);
   };
 
-  // Copy transaction ID or reference to clipboard
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text)
-      .then(() => {
-        // Could add a toast notification here
-        console.log('Copied to clipboard:', text);
-      })
-      .catch(err => {
-        console.error('Failed to copy:', err);
-      });
-  };
-
-  // Format the transaction amount with currency symbol
-  const formatAmount = (amount: number) => {
-    return new Intl.NumberFormat('fr-BJ', {
-      style: 'currency',
-      currency: 'XOF',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(amount);
-  };
-
-  const getTransactionTypeIcon = (type: string) => {
-    return type === 'deposit' ? (
-      <ArrowDownLeft className="w-5 h-5" />
-    ) : (
-      <ArrowUpRight className="w-5 h-5" />
-    );
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return <CheckCircle className="w-4 h-4 text-green-500" />;
-      case 'accept':
-        return <CheckCircle className="w-4 h-4 text-green-500" />;
-      case 'payment_init_success':
-        return <Clock className="w-4 h-4 text-blue500" />;
-      case 'pending':
-        return <Clock className="w-4 h-4 text-yellow-500" />;
-      case 'failed':
-      case 'error':
-        return <XCircle className="w-4 h-4 text-red-500" />;
-      default:
-        return <AlertCircle className="w-4 h-4 text-gray-500" />;
-    }
-  };
-
-  const formatStatusText = (status: string) => {
-    if (status === 'payment_init_success') return 'payment_init_success';
-    const statusMap: Record<string, string> = {
-      completed: 'Completed',
-      accept: 'Accepted',
-      pending: 'Pending',
-      failed: 'Failed',
-      error: 'Failed'
-    };
-
-    return statusMap[status.toLowerCase()] || status;
-  };
-
-  const getStatusBadgeClass = (status: string) => {
-    switch (status) {
-      case 'completed':
-      case 'accept':
-        return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400';
-      case 'payment_init_success':
-        return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400';
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400';
-      case 'failed':
-      case 'error':
-        return 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400';
-      default:
-        return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400';
-    }
-  };
+  const visible = transactions.slice(0, 5);
+  const showSkeleton = loading && page === 1 && transactions.length === 0 && !getCache(CACHE_KEYS.RECENT_TRANSACTIONS);
 
   return (
-    <div className={`mt-4 ${theme.colors.a_background} rounded-3xl overflow-hidden`}>
-      <div className="w-full">
-        {/* Header with title and controls */}
-        <div className="px-6 py-4 flex items-center justify-between">
-          <h3 className={`text-xl font-medium ${theme.colors.text}`}>Activités récentes</h3>
-          <a className={`hover:text-blue-700 font-bold text-sm`} style={{ color: theme.colors.primary }} href="/all_transactions">
-            voir tout
-          </a>
-        </div>
-
-        {/* Transaction list with internal scroll */}
-        <div 
-          ref={scrollContainerRef}
-          onScroll={handleScroll}
-          className="h-[320px] overflow-y-scroll space-y-2 px-1 relative custom-scrollbar section-scroll"
-          style={{ 
-            WebkitOverflowScrolling: 'touch',
-            overscrollBehavior: 'contain'
-          }}
-        >
-          <style>
-            {`
-        @keyframes slideInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px) scale(0.95);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
+    <div>
+      <SectionTitle
+        action={
+          <Link href="/all_transactions" className="soft-press rounded-full px-3 py-1 text-[13px] font-semibold text-[var(--info)] bg-[var(--info-tint)]">
+            Voir tout
+          </Link>
         }
-
-        @keyframes shimmer {
-          0% { background-position: -200px 0; }
-          100% { background-position: calc(200px + 100%) 0; }
-        }
-              
-        .shimmer-effect {
-          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-          background-size: 200px 100%;
-          animation: shimmer 2s infinite;
-        }
-      `}
-          </style>
-
-          {loading && page === 1 && transactions.length === 0 && !getCache(CACHE_KEYS.RECENT_TRANSACTIONS) ? (
-            <TransactionRowsSkeleton count={4} className="py-4" />
-          ) : transactions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 px-6">
-              <p className={`${theme.mode === 'dark' ? 'text-gray-400' : 'text-gray-500'} text-sm mb-2 text-center font-normal`}>
-                your recent activities will appear here
-              </p>
-              <h3 className={`text-xl font-semibold text-center ${theme.colors.text}`}>
-                No recent activity yet
-              </h3>
-            </div>
-          ) : (
-            <div className="w-full">
-              <div className="grid gap-0">
-                {transactions.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`p-4 flex items-center justify-between ${theme.colors.hover} transition-colors cursor-pointer`}
-                    onClick={() => openTransactionDetails(item)}
-                  >
-                    <div className="flex items-center gap-4">
-                      {/* Stylized Icon based on type and status */}
-                      {item.transaction.crypto ? (
-                        <div className={`w-12 h-12 rounded-full overflow-hidden bg-gray-50 dark:bg-gray-800 flex items-center justify-center flex-shrink-0 border ${theme.mode === 'dark' ? 'border-gray-700' : 'border-gray-100'}`}>
-                          <img src={item.transaction.crypto.logo} alt={item.transaction.crypto.name} className="w-8 h-8 object-contain" />
-                        </div>
-                      ) : ['completed', 'accept', 'success', 'successful'].includes(item.transaction.status.toLowerCase()) ? (
-                        <div className={`w-12 h-12 rounded-full ${theme.mode === 'dark' ? 'bg-red-950/20' : 'bg-[#fff1f1]'} flex items-center justify-center flex-shrink-0`}>
-                          <svg className={`w-6 h-6 text-[#FF4D4D] ${item.transaction.type_trans === 'deposit' ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth="2">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
-                          </svg>
-                        </div>
-                      ) : (
-                        /* Processing Icon - 3 blue dots */
-                        <div className={`w-12 h-12 rounded-full ${theme.mode === 'dark' ? 'bg-slate-800' : 'bg-neutral-100'} flex items-center justify-center flex-shrink-0`}>
-                          <div className="flex gap-1">
-                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                            <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                          </div>
-                        </div>
-                      )}
-
-                      <div>
-                        <h4 className={`font-bold text-base ${theme.colors.text} leading-tight`}>
-                          {item.transaction.crypto 
-                            ? (item.transaction.type_trans === 'buy' ? `Achat ${item.transaction.crypto.symbol}` : `Vente ${item.transaction.crypto.symbol}`)
-                            : (item.transaction.type_trans === 'deposit' ? 'Dépôt' : 'Retrait')}
-                        </h4>
-                        <p className={`text-sm ${theme.mode === 'dark' ? 'text-neutral-400' : 'text-neutral-500'} font-medium`}>
-                          {formatDate(item.transaction.created_at)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <div className={`font-bold text-base ${theme.colors.text} whitespace-nowrap`}>
-                        {item.transaction.crypto 
-                          ? `${item.transaction.total_crypto} ${item.transaction.crypto.symbol}`
-                          : `XOF ${item.transaction.amount < 0 ? '-' : ''} ${Math.abs(item.transaction.amount)}`}
-                      </div>
-                      <p className={`text-sm font-bold capitalize ${
-                        ['completed', 'accept', 'success', 'successful'].includes(item.transaction.status.toLowerCase()) 
-                        ? 'text-green-500' 
-                        : 'text-red-500'
-                      }`}>
-                        {item.transaction.status === 'pending' ? 'en cours' : item.transaction.status.toLowerCase() === 'completed' ? 'success' : item.transaction.status}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-
-              </div>
-            </div>
-          )}
-
-          {/* Load More Indicator */}
-          {loading && page > 1 && (
-            <TransactionRowsSkeleton count={2} className="py-4" />
-          )}
-        </div>
-
-      </div>
+      >
+        Activités récentes
+      </SectionTitle>
+      <Card className="overflow-hidden">
+        {showSkeleton ? (
+          <TransactionRowSkeleton count={4} />
+        ) : visible.length === 0 ? (
+          <EmptyState
+            icon={<Receipt className="h-7 w-7" />}
+            title="Aucune activité pour l'instant"
+            text="Vos dépôts et retraits apparaîtront ici."
+          />
+        ) : (
+          <div className="divide-y divide-[var(--soft-line)]">
+            {visible.map((item, i) => (
+              <TransactionRow key={item.id} tx={item.transaction} index={i} onClick={() => openTransactionDetails(item)} />
+            ))}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

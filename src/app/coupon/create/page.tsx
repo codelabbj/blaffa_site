@@ -2,8 +2,10 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Circle } from 'lucide-react';
+import { PageHeader } from '@/components/ui/kit';
 import { useTheme } from '../../../components/ThemeProvider';
 import api from '@/lib/axios';
+import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
 
 interface BetApp {
     id: string;
@@ -16,8 +18,8 @@ const CreateCouponPage = () => {
     const { theme } = useTheme();
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [platforms, setPlatforms] = useState<BetApp[]>([]);
-    const [platformsLoading, setPlatformsLoading] = useState(true);
+    const [platforms, setPlatforms] = useState<BetApp[]>(() => getCache<BetApp[]>(CACHE_KEYS.COUPON_PLATFORMS) || []);
+    const [platformsLoading, setPlatformsLoading] = useState(() => !getCache(CACHE_KEYS.COUPON_PLATFORMS));
 
     // Form State
     const [couponCode, setCouponCode] = useState('');
@@ -33,7 +35,9 @@ const CreateCouponPage = () => {
             try {
                 const response = await api.get('/blaffa/v2/app_name?operation_type=coupon');
                 if (response.status === 200) {
-                    setPlatforms(response.data || []);
+                    const data = response.data || [];
+                    setPlatforms(data);
+                    setCache(CACHE_KEYS.COUPON_PLATFORMS, data);
                 }
             } catch (err) {
                 console.error('Error fetching platforms:', err);
@@ -86,25 +90,15 @@ const CreateCouponPage = () => {
     };
 
     return (
-        <div className={`min-h-screen ${theme.colors.a_background} font-sans pb-24`}>
-            {/* Header */}
-            <header className="sticky top-0 z-50 bg-transparent">
-                <div className="w-full px-6 h-20 flex items-center">
-                    <button onClick={() => router.back()} className={`p-2 -ml-2 rounded-full ${theme.colors.hover} transition-colors`}>
-                        <ArrowLeft className={theme.colors.text} size={28} />
-                    </button>
-                    <h1 className={`flex-1 text-center text-xl font-bold ${theme.colors.text} pr-8`}>
-                        Informations de base
-                    </h1>
-                </div>
-            </header>
+        <div className="min-h-screen bg-[var(--soft-bg)] pb-24 text-[var(--ink)]">
+            <PageHeader title="Publier un coupon" />
 
-            <main className="w-full px-6 space-y-8">
+            <main className="w-full space-y-6 px-5 pt-2">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-start">
                     <div className="space-y-8">
                         {/* Coupon Code */}
                         <div className="space-y-3">
-                            <label className={`block text-sm font-semibold ${theme.colors.text}`}>
+                            <label className={`block text-sm font-semibold text-[var(--ink)]`}>
                                 Code du coupon
                             </label>
                             <input
@@ -112,13 +106,13 @@ const CreateCouponPage = () => {
                                 value={couponCode}
                                 onChange={(e) => setCouponCode(e.target.value)}
                                 placeholder="Ex: COUP123"
-                                className={`w-full p-5 rounded-2xl border ${theme.mode === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-200 text-gray-900'} focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-gray-400`}
+                                className={`w-full p-5 rounded-2xl border bg-[var(--soft-surface)] border-[var(--soft-line)] text-[var(--ink)] focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-gray-400`}
                             />
                         </div>
 
                         {/* Nombre de matchs */}
                         <div className="space-y-3">
-                            <label className={`block text-sm font-semibold ${theme.colors.text}`}>
+                            <label className={`block text-sm font-semibold text-[var(--ink)]`}>
                                 Nombre de matchs
                             </label>
                             <input
@@ -127,13 +121,13 @@ const CreateCouponPage = () => {
                                 value={matchCount}
                                 onChange={(e) => setMatchCount(e.target.value)}
                                 placeholder="Ex: 5"
-                                className={`w-full p-5 rounded-2xl border ${theme.mode === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-200 text-gray-900'} focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-gray-400`}
+                                className={`w-full p-5 rounded-2xl border bg-[var(--soft-surface)] border-[var(--soft-line)] text-[var(--ink)] focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-gray-400`}
                             />
                         </div>
 
                         {/* Type de Coupon (Display only) */}
                         <div className="space-y-3">
-                            <label className={`block text-sm font-semibold ${theme.colors.text}`}>
+                            <label className={`block text-sm font-semibold text-[var(--ink)]`}>
                                 Type de coupon
                             </label>
                             <div className="space-y-3">
@@ -148,9 +142,9 @@ const CreateCouponPage = () => {
                                             : 'opacity-40 grayscale border-slate-200 dark:border-slate-800'
                                             }`}
                                     >
-                                        <span className={`font-medium ${theme.colors.text}`}>{type.label}</span>
+                                        <span className={`font-medium text-[var(--ink)]`}>{type.label}</span>
                                         {couponType === type.id && (
-                                            <CheckCircle2 size={24} className="text-[#002d72]" />
+                                            <CheckCircle2 size={24} className="text-[#1f4e9c]" />
                                         )}
                                     </div>
                                 ))}
@@ -159,7 +153,7 @@ const CreateCouponPage = () => {
 
                         {/* Côte Totale */}
                         <div className="space-y-3">
-                            <label className={`block text-sm font-semibold ${theme.colors.text}`}>
+                            <label className={`block text-sm font-semibold text-[var(--ink)]`}>
                                 Côte totale
                             </label>
                             <input
@@ -167,20 +161,20 @@ const CreateCouponPage = () => {
                                 value={cote}
                                 onChange={(e) => setCote(e.target.value)}
                                 placeholder="Ex: 2.50"
-                                className={`w-full p-5 rounded-2xl border ${theme.mode === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-200 text-gray-900'} focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-gray-400`}
+                                className={`w-full p-5 rounded-2xl border bg-[var(--soft-surface)] border-[var(--soft-line)] text-[var(--ink)] focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder:text-gray-400`}
                             />
                         </div>
                     </div>
 
                     {/* Bookmaker Section */}
                     <div className="space-y-4">
-                        <label className={`block text-sm font-semibold ${theme.colors.text}`}>
+                        <label className={`block text-sm font-semibold text-[var(--ink)]`}>
                             Bookmaker
                         </label>
                         <div className="space-y-3">
                             {platformsLoading ? (
                                 [1, 2, 3].map(i => (
-                                    <div key={i} className={`h-20 rounded-2xl animate-pulse ${theme.mode === 'dark' ? 'bg-slate-800' : 'bg-gray-100'}`}></div>
+                                    <div key={i} className={`h-20 rounded-2xl animate-pulse bg-[var(--soft-muted)]`}></div>
                                 ))
                             ) : (
                                 platforms.map((platform) => (
@@ -196,12 +190,12 @@ const CreateCouponPage = () => {
                                             <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center p-2 border border-gray-100 shrink-0">
                                                 <img src={platform.image} alt={platform.name} className="w-full h-full object-contain" />
                                             </div>
-                                            <span className={`font-semibold text-lg ${theme.colors.text}`}>
+                                            <span className={`font-semibold text-lg text-[var(--ink)]`}>
                                                 {platform.public_name || platform.name}
                                             </span>
                                         </div>
                                         {selectedPlatformId === platform.id ? (
-                                            <CheckCircle2 size={24} className="text-[#002d72]" />
+                                            <CheckCircle2 size={24} className="text-[#1f4e9c]" />
                                         ) : (
                                             <Circle size={24} className="text-gray-300" />
                                         )}
@@ -232,7 +226,7 @@ const CreateCouponPage = () => {
                     <button
                         onClick={handleSubmit}
                         disabled={loading || !selectedPlatformId || !cote}
-                        className={`w-full h-18 bg-[#002d72] active:bg-[#001d4a] text-white font-bold text-xl rounded-2xl shadow-xl transition-all active:scale-[0.98] disabled:opacity-50 py-5 flex items-center justify-center`}
+                        className={`w-full h-18 bg-[#1f4e9c] active:bg-[#173f80] text-white font-bold text-xl rounded-2xl shadow-xl transition-all active:scale-[0.98] disabled:opacity-50 py-5 flex items-center justify-center`}
                     >
                         {loading ? (
                             <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>

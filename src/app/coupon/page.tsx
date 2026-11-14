@@ -4,6 +4,8 @@ import Head from 'next/head';
 import { useTheme } from '../../components/ThemeProvider';
 import api from '@/lib/axios';
 import { useRouter } from 'next/navigation';
+import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
+import { PageHeader } from '@/components/ui/kit';
 import { ArrowLeft, Star, ThumbsUp, ThumbsDown, Copy, Check, Plus, Link as LinkIcon, Trophy, MessageCircle, X, Send } from 'lucide-react';
 
 // Unified interfaces matching the actual JSON response
@@ -62,12 +64,23 @@ interface UserProfile {
 }
 
 const CouponPage = () => {
-  const [platforms, setPlatforms] = useState<BetApp[]>([]);
+  const [platforms, setPlatforms] = useState<BetApp[]>(() => getCache<BetApp[]>(CACHE_KEYS.COUPON_PLATFORMS) || []);
   const [selectedPlatformId, setSelectedPlatformId] = useState<string | null>(null);
-  const [coupons, setCoupons] = useState<Coupon[]>([]);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [platformsLoading, setPlatformsLoading] = useState(true);
+  const [coupons, setCoupons] = useState<Coupon[]>(() => getCache<Coupon[]>(CACHE_KEYS.COUPONS) || []);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(() => {
+    const cached = getCache<any>(CACHE_KEYS.USER_PROFILE);
+    if (!cached) return null;
+    return {
+      first_name: cached.first_name,
+      last_name: cached.last_name,
+      email: cached.email,
+      can_publish_coupons: cached.can_publish_coupons,
+      can_rate_coupons: cached.can_rate_coupons,
+      is_staff: cached.is_staff
+    };
+  });
+  const [loading, setLoading] = useState(() => !getCache(CACHE_KEYS.COUPONS));
+  const [platformsLoading, setPlatformsLoading] = useState(() => !getCache(CACHE_KEYS.COUPON_PLATFORMS));
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -86,7 +99,9 @@ const CouponPage = () => {
     try {
       const response = await api.get('/blaffa/v2/app_name?operation_type=coupon');
       if (response.status === 200) {
-        setPlatforms(response.data || []);
+        const data = response.data || [];
+        setPlatforms(data);
+        setCache(CACHE_KEYS.COUPON_PLATFORMS, data);
       }
     } catch (err) {
       console.error('Error fetching platforms:', err);
@@ -96,7 +111,6 @@ const CouponPage = () => {
   };
 
   const fetchCoupons = async (platformId: string | null = null) => {
-    setLoading(true);
     try {
       const url = platformId ? `/blaffa/coupon?bet_app=${platformId}` : `/blaffa/coupon`;
       const response = await api.get(url);
@@ -105,15 +119,15 @@ const CouponPage = () => {
         const results = data.results || data || [];
         const mappedCoupons = results.map((c: any) => ({
           ...c,
-          // Map legacy user_rating to new booleans if explicit booleans aren't present
           user_liked: c.user_liked ?? (c.user_rating === 5),
           user_disliked: c.user_disliked ?? (c.user_rating === 1),
         }));
         setCoupons(mappedCoupons);
+        if (!platformId) setCache(CACHE_KEYS.COUPONS, mappedCoupons);
       }
     } catch (err) {
       console.error('Error fetching coupons:', err);
-      setError('Failed to load coupons.');
+      if (coupons.length === 0) setError('Failed to load coupons.');
     } finally {
       setLoading(false);
     }
@@ -142,6 +156,22 @@ const CouponPage = () => {
 
 
   useEffect(() => {
+    const checkSettings = async () => {
+      try {
+        const response = await api.get('/blaffa/v2/setting/');
+        const settings = Array.isArray(response.data) ? response.data[0] : response.data;
+        if (settings && Object.prototype.hasOwnProperty.call(settings, 'coupon_enable')) {
+          if (!settings.coupon_enable) {
+            router.push('/dashboard');
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Error checking settings:', err);
+      }
+    };
+
+    checkSettings();
     fetchPlatforms();
     fetchCoupons();
     fetchUserProfile();
@@ -312,27 +342,18 @@ const CouponPage = () => {
   };
 
   return (
-    <div className={`${theme.colors.a_background} font-sans`}>
+    <div className="min-h-screen bg-[var(--soft-bg)] text-[var(--ink)]">
       <Head>
         <title>Coupons - Blaffa</title>
       </Head>
 
-      {/* Header */}
-      <header className={`bg-transparent sticky top-0 z-50`}>
-        <div className="w-full px-6 h-16 flex items-center justify-between">
-          <button onClick={() => router.back()} className={`p-2 -ml-2 rounded-full ${theme.colors.hover} transition-colors`}>
-            <ArrowLeft className={theme.colors.text} size={24} />
-          </button>
-          <h1 className={`text-lg font-bold ${theme.colors.text}`}>Coupon</h1>
-          <div className="w-8"></div>
-        </div>
-      </header>
+      <PageHeader title="Coupons" subtitle="Les pronostics de la communauté" />
 
-      <main className="w-full p-6 space-y-6">
+      <main className="w-full space-y-5 px-5 pb-24 pt-2">
         {/* Error Banner */}
         {error && (
           <div className="fixed top-20 left-6 right-6 z-50 animate-in fade-in slide-in-from-top-4 duration-300">
-            <div className={`p-4 rounded-2xl border ${theme.mode === 'dark' ? 'bg-red-900/20 border-red-500/50 text-red-400' : 'bg-red-50 border-red-200 text-red-600'} flex items-center gap-3 shadow-lg backdrop-blur-md`}>
+            <div className={`p-4 rounded-2xl border bg-[var(--bad-tint)] border-transparent text-[var(--bad)] flex items-center gap-3 shadow-lg backdrop-blur-md`}>
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>
@@ -347,14 +368,14 @@ const CouponPage = () => {
         )}
 
         {/* User Card */}
-        <div className={`${theme.colors.a_background} p-5 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col gap-6 border ${theme.mode === 'dark' ? 'border-slate-800' : 'border-gray-50'}`}>
+        <div className={`bg-[var(--soft-surface)] p-5 rounded-3xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex flex-col gap-6 border border-[var(--soft-line)]`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-xl ${theme.mode === 'dark' ? 'bg-slate-700' : 'bg-[#E8E8E8]'} flex items-center justify-center ${theme.mode === 'dark' ? 'text-slate-300' : 'text-[#999999]'} font-bold text-lg`}>
+              <div className={`w-12 h-12 rounded-xl bg-[#E8E8E8] flex items-center justify-center text-[#999999] font-bold text-lg`}>
                 {getInitials(userProfile?.first_name, userProfile?.last_name)}
               </div>
               <div>
-                <h3 className={`font-bold text-base ${theme.colors.text}`}>
+                <h3 className={`font-bold text-base text-[var(--ink)]`}>
                   {userProfile ? `${userProfile.first_name} ${userProfile.last_name}` : 'Anonyme'}
                 </h3>
                 <div className="flex gap-0.5 mt-0.5">
@@ -367,7 +388,7 @@ const CouponPage = () => {
             {(userProfile?.can_publish_coupons || userProfile?.is_staff) && (
               <button
                 onClick={() => router.push('/coupon/create')}
-                className="w-10 h-10 rounded-xl bg-[#002d72] flex items-center justify-center text-white shadow-lg active:scale-95 transition-transform"
+                className="w-10 h-10 rounded-xl bg-[#1f4e9c] flex items-center justify-center text-white shadow-lg active:scale-95 transition-transform"
               >
                 <Plus size={24} strokeWidth={3} />
               </button>
@@ -381,12 +402,12 @@ const CouponPage = () => {
           {/* "Tous" Category */}
           <button
             onClick={() => setSelectedPlatformId(null)}
-            className={`flex-shrink-0 ${theme.colors.a_background} px-4 py-3 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-center gap-2 border transition-all
+            className={`flex-shrink-0 bg-[var(--soft-surface)] px-4 py-3 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-center gap-2 border transition-all
               ${selectedPlatformId === null
                 ? 'border-blue-600 ring-2 ring-blue-600/20'
                 : theme.mode === 'dark' ? 'border-slate-800' : 'border-transparent opacity-60 hover:opacity-100'}`}
           >
-            <div className={`w-8 h-8 rounded-lg ${theme.mode === 'dark' ? 'bg-slate-700' : 'bg-gray-50'} flex items-center justify-center`}>
+            <div className={`w-8 h-8 rounded-lg bg-[var(--soft-muted)] flex items-center justify-center`}>
               <Trophy className={selectedPlatformId === null ? "text-blue-600" : "text-gray-400"} size={16} />
             </div>
             <span className={`font-bold text-sm ${selectedPlatformId === null ? 'text-blue-600' : theme.colors.text}`}>Tous</span>
@@ -394,23 +415,23 @@ const CouponPage = () => {
 
           {platformsLoading ? (
             [1, 2, 3].map(i => (
-              <div key={i} className={`flex-shrink-0 w-32 h-14 ${theme.mode === 'dark' ? 'bg-slate-800' : 'bg-gray-100'} rounded-2xl animate-pulse`}></div>
+              <div key={i} className={`flex-shrink-0 w-32 h-14 bg-[var(--soft-muted)] rounded-2xl animate-pulse`}></div>
             ))
           ) : (
             platforms.map((platform) => (
               <button
                 key={platform.id}
                 onClick={() => setSelectedPlatformId(platform.id)}
-                className={`flex-shrink-0 ${theme.colors.a_background} px-4 py-3 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-center gap-2 border transition-all
+                className={`flex-shrink-0 bg-[var(--soft-surface)] px-4 py-3 rounded-2xl shadow-[0_2px_10px_rgba(0,0,0,0.02)] flex items-center gap-2 border transition-all
                   ${selectedPlatformId === platform.id
                     ? 'border-blue-600 ring-2 ring-blue-600/20'
                     : theme.mode === 'dark' ? 'border-slate-800' : 'border-transparent opacity-60 hover:opacity-100'}`}
               >
-                <div className={`w-8 h-8 rounded-lg ${theme.mode === 'dark' ? 'bg-slate-700' : 'bg-gray-50'} flex items-center justify-center p-1`}>
+                <div className={`w-8 h-8 rounded-lg bg-[var(--soft-muted)] flex items-center justify-center p-1`}>
                   {platform.image ? (
                     <img src={platform.image} alt="" className="w-6 h-6 object-contain" />
                   ) : (
-                    <div className="w-6 h-6 bg-blue-600 rounded-md flex items-center justify-center text-white font-bold text-[10px]">
+                    <div className="w-6 h-6 bg-[#1f4e9c] rounded-md flex items-center justify-center text-white font-bold text-[10px]">
                       {platform.name.charAt(0)}
                     </div>
                   )}
@@ -425,8 +446,8 @@ const CouponPage = () => {
 
         {/* Day's Header */}
         <div className="flex justify-between items-center pt-2">
-          <h2 className={`text-2xl font-bold ${theme.colors.text}`}>Prédicitions du jour</h2>
-          <span className={`text-lg font-medium ${theme.colors.d_text} opacity-60`}>{formatDate()}</span>
+          <h2 className={`text-2xl font-bold text-[var(--ink)]`}>Prédictions du jour</h2>
+          <span className={`text-lg font-medium text-[var(--ink-2)] opacity-60`}>{formatDate()}</span>
         </div>
 
         {/* Coupon List */}
@@ -443,14 +464,14 @@ const CouponPage = () => {
         ) : (
           <div className="space-y-6">
             {coupons.map((coupon) => (
-              <div key={coupon.id} className={`${theme.colors.a_background} rounded-3xl p-5 shadow-[0_4px_25px_rgba(0,0,0,0.04)] border ${theme.mode === 'dark' ? 'border-slate-800' : 'border-transparent'} transition-all hover:shadow-lg`}>
+              <div key={coupon.id} className={`bg-[var(--soft-surface)] rounded-3xl p-5 shadow-[0_4px_25px_rgba(0,0,0,0.04)] border border-transparent transition-all hover:shadow-lg`}>
                 {/* Author Info */}
                 <div className="flex items-center gap-4 mb-4">
-                  <div className={`w-12 h-12 rounded-xl ${theme.mode === 'dark' ? 'bg-slate-700' : 'bg-[#E8E8E8]'} ${theme.mode === 'dark' ? 'text-slate-400' : 'text-[#999999]'} flex items-center justify-center font-bold text-lg`}>
+                  <div className={`w-12 h-12 rounded-xl bg-[#E8E8E8] text-[#999999] flex items-center justify-center font-bold text-lg`}>
                     {getInitials(coupon.author_first_name, coupon.author_last_name)}
                   </div>
                   <div>
-                    <h3 className={`font-bold text-base ${theme.colors.text}`}>{coupon.author_first_name} {coupon.author_last_name}</h3>
+                    <h3 className={`font-bold text-base text-[var(--ink)]`}>{coupon.author_first_name} {coupon.author_last_name}</h3>
                     <div className="flex gap-0.5 mt-0.5">
                       {[1, 2, 3, 4, 5].map(i => (
                         <Star key={i} size={14} className={i <= Math.round(coupon.author_rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-200 fill-gray-200"} />
@@ -470,17 +491,17 @@ const CouponPage = () => {
                 {/* Côte & Platform */}
                 <div className="flex justify-between items-end mb-6">
                   <div>
-                    <div className={`${theme.colors.d_text} opacity-60 text-xs uppercase tracking-wide font-medium leading-none`}>Côte totale: <span className={`text-2xl font-black ml-1 ${theme.colors.text}`}>{coupon.cote}</span></div>
+                    <div className={`text-[var(--ink-2)] opacity-60 text-xs uppercase tracking-wide font-medium leading-none`}>Cote totale : <span className={`text-2xl font-black ml-1 text-[var(--ink)]`}>{coupon.cote}</span></div>
                   </div>
-                  <div className={`flex items-center gap-2 ${theme.mode === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-[#F8F9FA] border-gray-100'} py-1.5 px-3 rounded-xl shadow-sm border`}>
+                  <div className={`flex items-center gap-2 rounded-full border border-[var(--soft-line)] bg-[var(--soft-muted)] py-1.5 pl-1.5 pr-3`}>
                     <div className="w-5 h-5 rounded flex items-center justify-center overflow-hidden">
                       <img src={coupon.bet_app.image} alt="app" className="w-full h-full object-contain" />
                     </div>
-                    <span className={`font-bold text-xs ${theme.colors.text}`}>{coupon.bet_app.public_name}</span>
+                    <span className={`font-bold text-xs text-[var(--ink)]`}>{coupon.bet_app.public_name}</span>
                   </div>
                 </div>
 
-                <hr className={`border-gray-50 ${theme.mode === 'dark' ? 'border-slate-700/50' : ''} mb-4`} />
+                <hr className="mb-4 border-[var(--soft-line)]" />
 
                 {/* Footer Actions */}
                 <div className="flex items-center justify-between">
@@ -523,10 +544,10 @@ const CouponPage = () => {
 
                   <button
                     onClick={() => handleCopy(coupon.code, coupon.id)}
-                    className={`flex items-center gap-2 px-6 py-2 rounded-2xl text-sm font-bold transition-all shadow-sm active:scale-95
+                    className={`soft-press flex items-center gap-2 rounded-full px-5 py-2 text-sm font-bold
                       ${copiedId === coupon.id
-                        ? 'bg-green-100 text-green-700 border border-green-200'
-                        : 'bg-[#ECF2FF] text-[#002d72] dark:text-[#002d72]'}`}
+                        ? 'bg-[var(--ok-tint)] text-[var(--ok)] animate-soft-pop'
+                        : 'bg-[var(--info-tint)] text-[var(--info)]'}`}
                   >
                     {copiedId === coupon.id ? <Check size={16} strokeWidth={3} /> : <div className="flex items-center gap-2"><Copy size={16} /> <span className="uppercase">{coupon.code}</span></div>}
                   </button>
@@ -546,13 +567,13 @@ const CouponPage = () => {
             />
 
             {/* Modal */}
-            <div className={`relative w-full sm:max-w-lg sm:mx-4 ${theme.colors.a_background} sm:rounded-3xl flex flex-col max-h-[90vh] sm:max-h-[80vh] h-full sm:h-auto shadow-2xl`}>
+            <div className={`relative w-full sm:max-w-lg sm:mx-4 bg-[var(--soft-surface)] sm:rounded-3xl flex flex-col max-h-[90vh] sm:max-h-[80vh] h-full sm:h-auto shadow-2xl`}>
               {/* Header */}
-              <div className={`flex items-center justify-between p-6 border-b ${theme.mode === 'dark' ? 'border-slate-700' : 'border-gray-100'}`}>
-                <h2 className={`text-xl font-bold ${theme.colors.text}`}>Commentaires</h2>
+              <div className={`flex items-center justify-between p-6 border-b border-[var(--soft-line)]`}>
+                <h2 className={`text-xl font-bold text-[var(--ink)]`}>Commentaires</h2>
                 <button
                   onClick={handleCloseComments}
-                  className={`p-2 rounded-full ${theme.colors.hover} transition-colors`}
+                  className={`p-2 rounded-full hover:bg-[var(--soft-muted)] transition-colors`}
                 >
                   <X size={24} className={theme.colors.text} />
                 </button>
@@ -588,21 +609,21 @@ const CouponPage = () => {
                     <div key={comment.id} className="space-y-3">
                       {/* Main Comment */}
                       <div className="flex gap-3">
-                        <div className={`w-10 h-10 rounded-full ${theme.mode === 'dark' ? 'bg-slate-700' : 'bg-gray-200'} flex items-center justify-center flex-shrink-0`}>
-                          <span className={`font-bold text-sm ${theme.mode === 'dark' ? 'text-slate-300' : 'text-gray-600'}`}>
+                        <div className={`w-10 h-10 rounded-full bg-[var(--soft-line)] flex items-center justify-center flex-shrink-0`}>
+                          <span className={`font-bold text-sm text-[var(--ink-2)]`}>
                             {getInitials(comment.author.first_name, comment.author.last_name)}
                           </span>
                         </div>
                         <div className="flex-1">
                           <div className="flex flex-col mb-1">
-                            <span className={`font-bold text-sm ${theme.colors.text}`}>
+                            <span className={`font-bold text-sm text-[var(--ink)]`}>
                               {comment.author.first_name} {comment.author.last_name}
                             </span>
                             <span className="text-[10px] text-gray-400">
                               {formatCommentDate(comment.created_at)}
                             </span>
                           </div>
-                          <p className={`text-sm ${theme.colors.text} leading-relaxed`}>
+                          <p className={`text-sm text-[var(--ink)] leading-relaxed`}>
                             {comment.content}
                           </p>
                           {/* 
@@ -621,21 +642,21 @@ const CouponPage = () => {
                         <div className="ml-12 space-y-3">
                           {comment.replies.map((reply) => (
                             <div key={reply.id} className="flex gap-3">
-                              <div className={`w-8 h-8 rounded-full ${theme.mode === 'dark' ? 'bg-slate-700' : 'bg-gray-200'} flex items-center justify-center flex-shrink-0`}>
-                                <span className={`font-bold text-xs ${theme.mode === 'dark' ? 'text-slate-300' : 'text-gray-600'}`}>
+                              <div className={`w-8 h-8 rounded-full bg-[var(--soft-line)] flex items-center justify-center flex-shrink-0`}>
+                                <span className={`font-bold text-xs text-[var(--ink-2)]`}>
                                   {getInitials(reply.author.first_name, reply.author.last_name)}
                                 </span>
                               </div>
                               <div className="flex-1">
                                 <div className="flex items-baseline gap-2 mb-1">
-                                  <span className={`font-bold text-sm ${theme.colors.text}`}>
+                                  <span className={`font-bold text-sm text-[var(--ink)]`}>
                                     {reply.author.first_name} {reply.author.last_name}
                                   </span>
                                   <span className="text-xs text-gray-400">
                                     {formatCommentDate(reply.created_at)}
                                   </span>
                                 </div>
-                                <p className={`text-sm ${theme.colors.text} leading-relaxed`}>
+                                <p className={`text-sm text-[var(--ink)] leading-relaxed`}>
                                   {reply.content}
                                 </p>
                               </div>
@@ -651,7 +672,7 @@ const CouponPage = () => {
 
               {/* Reply Indicator - Commented out for now
               {replyingTo && (
-                <div className={`px-6 py-2 border-t ${theme.mode === 'dark' ? 'border-slate-700 bg-slate-800/50' : 'border-gray-100 bg-gray-50'} flex items-center justify-between`}>
+                <div className={`px-6 py-2 border-t border-[var(--soft-line)] bg-[var(--soft-muted)] flex items-center justify-between`}>
                   <span className="text-sm text-gray-500">
                     Répondre à <span className="font-semibold">{replyingTo.author.first_name}</span>
                   </span>
@@ -666,7 +687,7 @@ const CouponPage = () => {
               */}
 
               {/* Input Area */}
-              <div className={`p-6 border-t ${theme.mode === 'dark' ? 'border-slate-700' : 'border-gray-100'}`}>
+              <div className={`p-6 border-t border-[var(--soft-line)]`}>
                 <div className="flex items-center gap-3">
                   <input
                     type="text"
@@ -675,8 +696,8 @@ const CouponPage = () => {
                     onKeyPress={(e) => e.key === 'Enter' && handleSendComment()}
                     placeholder="Écrire un commentaire..."
                     className={`flex-1 px-4 py-3 rounded-xl border ${theme.mode === 'dark'
-                      ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-400'
-                      : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400'
+                      ? 'bg-[var(--soft-muted)] border-[var(--soft-line)] text-[var(--ink)] placeholder-[var(--ink-3)]'
+                      : 'bg-[var(--soft-muted)] border-[var(--soft-line)] text-[var(--ink)] placeholder-[var(--ink-3)]'
                       } focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all`}
                   />
                   <button

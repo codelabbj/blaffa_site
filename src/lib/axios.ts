@@ -131,4 +131,12 @@ api.interceptors.response.use(
   }
 );
 
+export const isConnectionError = (error: unknown): boolean => {
+  if (!error) return false;
+  if (axios.isAxiosError(error)) {
+    return !error.response || error.code === 'ERR_NETWORK' || error.code === 'ECONNABORTED';
+  }
+  return false;
+};
+
 export default api;

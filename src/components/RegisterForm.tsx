@@ -222,14 +222,13 @@ export default function RegisterForm() {
     };
 
     return (
-        <div className="w-full p-4 sm:p-6">
+        <div className="w-full text-[var(--ink)]">
             {/* Progress Bar */}
-            <div className="flex items-center justify-between mb-8">
+            <div className="mb-7 flex items-center justify-between gap-1.5">
                 {[1, 2, 3].map((s) => (
-                    <div key={s} className="flex-1 h-1.5 mx-1 rounded-full relative bg-gray-200">
+                    <div key={s} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--soft-muted)]">
                         <div
-                            className={`absolute inset-0 rounded-full transition-all duration-300 ${s <= step ? 'bg-[#002d72]' : 'bg-transparent'
-                                }`}
+                            className={`absolute inset-y-0 left-0 rounded-full bg-[#1f4e9c] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${s <= step ? 'w-full' : 'w-0'}`}
                         />
                     </div>
                 ))}
@@ -237,12 +236,15 @@ export default function RegisterForm() {
 
             {/* Header */}
             <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold text-gray-900">Créez votre compte</h1>
+                <div>
+                    <h1 className="text-[26px] font-bold tracking-tight">Créez votre compte</h1>
+                    <p className="mt-0.5 text-[14px] text-[var(--ink-2)]">Étape {step} sur 3</p>
+                </div>
                 {step > 1 && (
                     <button
                         type="button"
                         onClick={handleBack}
-                        className="text-gray-400 font-medium text-sm hover:text-gray-600"
+                        className="soft-press rounded-full bg-[var(--soft-muted)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--ink-2)]"
                     >
                         Retour
                     </button>
@@ -250,17 +252,16 @@ export default function RegisterForm() {
             </div>
 
             {notification && (
-                <div className={`mb-4 p-3 rounded text-sm ${notification.type === "success" ? "bg-green-100 text-green-700" : "bg-red-50 text-red-500"
-                    }`}>
+                <div className={`mb-4 rounded-2xl px-4 py-3 text-[14px] font-medium animate-soft-rise ${notification.type === "success" ? "bg-[var(--ok-tint)] text-[var(--ok)]" : "bg-[var(--bad-tint)] text-[var(--bad)]"}`}>
                     {notification.message}
                 </div>
             )}
 
             {showWhatsappDialog && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm">
-                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-                        <h2 className="text-lg font-bold text-gray-900">Numéro WhatsApp introuvable</h2>
-                        <p className="mt-3 text-sm text-gray-600">
+                <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/40 animate-in fade-in duration-200">
+                    <div className="w-full max-w-lg rounded-t-[28px] bg-[var(--soft-surface)] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl animate-in slide-in-from-bottom-10 duration-300">
+                        <h2 className="text-lg font-semibold text-[var(--ink)]">Numéro WhatsApp introuvable</h2>
+                        <p className="mt-2 text-[14px] text-[var(--ink-2)]">
                             Ce numéro n&apos;a pas été trouvé sur WhatsApp. Vous pourrez le configurer plus tard dans votre profil.
                         </p>
                         <div className="mt-6 flex flex-col gap-3">
@@ -268,7 +269,7 @@ export default function RegisterForm() {
                                 type="button"
                                 onClick={handleRegisterWithoutWhatsapp}
                                 disabled={isLoading}
-                                className="w-full rounded-xl bg-[#1e40af] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60"
+                                className="soft-press h-[52px] w-full rounded-2xl bg-[#1f4e9c] text-[15px] font-semibold text-white disabled:opacity-60"
                             >
                                 {isLoading ? 'Inscription...' : 'Continuer'}
                             </button>
@@ -276,7 +277,7 @@ export default function RegisterForm() {
                                 type="button"
                                 onClick={() => setShowWhatsappDialog(false)}
                                 disabled={isLoading}
-                                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 disabled:opacity-60"
+                                className="soft-press h-[52px] w-full rounded-2xl border border-[var(--soft-line)] text-[15px] font-semibold text-[var(--ink)] disabled:opacity-60"
                             >
                                 Modifier le numéro
                             </button>
@@ -285,41 +286,41 @@ export default function RegisterForm() {
                 </div>
             )}
 
-            <form onSubmit={handleNext} className="space-y-6">
+            <form onSubmit={handleNext} className="space-y-5">
 
                 {/* STEP 1: Personal Info */}
                 {step === 1 && (
                     <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div>
-                            <label className="block text-gray-800 text-base font-medium mb-1.5">Nom</label>
+                            <label className="mb-2 block px-1 text-[13px] font-medium text-[var(--ink-2)]">Nom</label>
                             <input
                                 type="text"
                                 value={lastName}
                                 onChange={(e) => setLastName(e.target.value)}
                                 placeholder="ex: JOHN"
-                                className="w-full px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-[#002d72] focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900"
+                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                                 required
                             />
                         </div>
                         <div>
-                            <label className="block text-gray-800 text-base font-medium mb-1.5">Prénom</label>
+                            <label className="mb-2 block px-1 text-[13px] font-medium text-[var(--ink-2)]">Prénom</label>
                             <input
                                 type="text"
                                 value={firstName}
                                 onChange={(e) => setFirstName(e.target.value)}
                                 placeholder="ex: Doe"
-                                className="w-full px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-[#002d72] focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900"
+                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                                 required
                             />
                         </div>
                         <div>
-                            <label className="block text-gray-800 text-base font-medium mb-1.5">Email</label>
+                            <label className="mb-2 block px-1 text-[13px] font-medium text-[var(--ink-2)]">Email</label>
                             <input
                                 type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="ex: johndoe@gmail.com"
-                                className="w-full px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-[#002d72] focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900"
+                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                                 required
                             />
                         </div>
@@ -330,36 +331,36 @@ export default function RegisterForm() {
                 {step === 2 && (
                     <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div>
-                            <label className="block text-gray-800 text-base font-medium mb-1.5">
+                            <label className="mb-2 block px-1 text-[13px] font-medium text-[var(--ink-2)]">
                                 {useWhatsapp ? 'Numéro WhatsApp' : 'Téléphone'}
                             </label>
-                            <div className="flex rounded-xl border border-gray-200 bg-gray-50 overflow-visible focus-within:ring-2 focus-within:ring-[#002d72] focus-within:border-transparent transition-all relative">
+                            <div className="relative flex h-[54px] overflow-visible rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] transition focus-within:border-[#1f4e9c] focus-within:ring-4 focus-within:ring-[#1f4e9c]/10">
                                 {/* Country Code Selector (Interactive Dropdown) */}
                                 <div className="relative" ref={dropdownRef}>
                                     <button
                                         type="button"
                                         onClick={() => setIsCountryDropdownOpen(!isCountryDropdownOpen)}
-                                        className="flex items-center px-3 py-3.5 border-r border-gray-200 bg-white hover:bg-gray-50 transition-colors cursor-pointer"
+                                        className="flex h-full cursor-pointer items-center rounded-l-2xl border-r border-[var(--soft-line)] bg-[var(--soft-muted)] px-3"
                                     >
                                         <span className="text-2xl mr-2">{selectedCountry.flag}</span>
-                                        <span className="text-gray-900 font-medium mr-1">{selectedCountry.code}</span>
-                                        <ChevronDown size={16} className={`text-gray-400 transition-transform ${isCountryDropdownOpen ? 'rotate-180' : ''}`} />
+                                        <span className="mr-1 font-medium text-[var(--ink)]">{selectedCountry.code}</span>
+                                        <ChevronDown size={16} className={`text-[var(--ink-3)] transition-transform duration-300 ${isCountryDropdownOpen ? 'rotate-180' : ''}`} />
                                     </button>
 
                                     {/* Dropdown Menu */}
                                     {isCountryDropdownOpen && (
-                                        <div className="absolute top-full left-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 overflow-hidden">
+                                        <div className="absolute left-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] shadow-[var(--soft-shadow-lift)] animate-in fade-in slide-in-from-top-2 duration-200">
                                             {/* Search Input */}
-                                            <div className="p-4 border-b border-gray-200">
+                                            <div className="border-b border-[var(--soft-line)] p-3">
                                                 <div className="relative">
                                                     <input
                                                         type="text"
                                                         value={countrySearch}
                                                         onChange={(e) => setCountrySearch(e.target.value)}
                                                         placeholder="Search country"
-                                                        className="w-full pl-4 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#002d72] focus:border-transparent outline-none text-sm"
+                                                        className="w-full rounded-xl border border-[var(--soft-line)] bg-[var(--soft-muted)] py-2.5 pl-4 pr-10 text-sm text-[var(--ink)] outline-none focus:border-[#1f4e9c]"
                                                     />
-                                                    <Search size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-500" />
+                                                    <Search size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-3)]" />
                                                 </div>
                                             </div>
 
@@ -371,17 +372,17 @@ export default function RegisterForm() {
                                                             key={country.code}
                                                             type="button"
                                                             onClick={() => handleCountrySelect(country)}
-                                                            className="w-full flex items-center justify-between px-6 py-3.5 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0"
+                                                            className="flex w-full items-center justify-between border-b border-[var(--soft-line)] px-5 py-3 transition-colors last:border-b-0 hover:bg-[var(--soft-muted)]"
                                                         >
                                                             <div className="flex items-center gap-3">
                                                                 <span className="text-2xl">{country.flag}</span>
-                                                                <span className="text-gray-900 font-medium text-sm">{country.name}</span>
+                                                                <span className="text-sm font-medium text-[var(--ink)]">{country.name}</span>
                                                             </div>
-                                                            <span className="text-gray-900 font-semibold text-sm">{country.code}</span>
+                                                            <span className="text-sm font-semibold text-[var(--ink-2)]">{country.code}</span>
                                                         </button>
                                                     ))
                                                 ) : (
-                                                    <div className="px-6 py-8 text-center text-gray-400 text-sm">
+                                                    <div className="px-6 py-8 text-center text-sm text-[var(--ink-3)]">
                                                         No countries found
                                                     </div>
                                                 )}
@@ -394,17 +395,17 @@ export default function RegisterForm() {
                                     type="tel"
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value)}
-                                    className="flex-1 px-4 py-3.5 bg-transparent outline-none text-gray-900 placeholder:text-gray-400"
+                                    className="flex-1 bg-transparent px-4 text-[16px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-3)]"
                                     placeholder="00 00 00 00"
                                     required
                                     autoFocus
                                 />
                             </div>
                             <div className="text-right mt-1">
-                                <span className="text-gray-400 text-xs">{phone.length}/8</span>
+                                <span className="text-xs text-[var(--ink-3)]">{phone.length}/8</span>
                             </div>
                             {useWhatsapp && (
-                                <p className="mt-2 text-sm text-gray-600">
+                                <p className="mt-2 px-1 text-[13px] text-[var(--ink-2)]">
                                     Ce numéro sera enregistré sur votre compte et vérifié sur WhatsApp lors de l&apos;inscription.
                                 </p>
                             )}
@@ -416,40 +417,40 @@ export default function RegisterForm() {
                 {step === 3 && (
                     <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
                         <div>
-                            <label className="block text-gray-800 text-base font-medium mb-1.5">Mot de passe</label>
+                            <label className="mb-2 block px-1 text-[13px] font-medium text-[var(--ink-2)]">Mot de passe</label>
                             <div className="relative">
                                 <input
                                     type={showPassword ? "text" : "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="ex: Tim00225@"
-                                    className="w-full px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-[#002d72] focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900"
+                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                                     required
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[var(--ink-3)]"
                                 >
                                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
                             </div>
                         </div>
                         <div>
-                            <label className="block text-gray-800 text-base font-medium mb-1.5">Confirmer le mot de passe</label>
+                            <label className="mb-2 block px-1 text-[13px] font-medium text-[var(--ink-2)]">Confirmer le mot de passe</label>
                             <div className="relative">
                                 <input
                                     type={showConfirmPassword ? "text" : "password"}
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     placeholder="ex: Tim00225@"
-                                    className="w-full px-4 py-3.5 rounded-xl border border-gray-200 bg-gray-50 focus:ring-2 focus:ring-[#002d72] focus:border-transparent outline-none transition-all placeholder:text-gray-400 text-gray-900"
+                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                                     required
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[var(--ink-3)]"
                                 >
                                     {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                                 </button>
@@ -463,12 +464,12 @@ export default function RegisterForm() {
                                     type="checkbox"
                                     checked={termsAccepted}
                                     onChange={(e) => setTermsAccepted(e.target.checked)}
-                                    className="w-5 h-5 rounded border-2 border-gray-300 text-[#002d72] focus:ring-[#002d72]"
+                                    className="h-5 w-5 rounded-md accent-[#1f4e9c]"
                                 />
                             </div>
                             <div className="ml-3 text-sm">
-                                <label htmlFor="terms" className="text-gray-600">
-                                    En cliquant sur Suivant, vous acceptez nos <a href="/privacy-policy" className="font-semibold text-[#002d72]">conditions d'utilisation</a> et confirmez que vous avez plus de 18 ans.
+                                <label htmlFor="terms" className="text-[var(--ink-2)]">
+                                    En cliquant sur Suivant, vous acceptez nos <a href="/privacy-policy" className="font-semibold text-[#1f4e9c]">conditions d'utilisation</a> et confirmez que vous avez plus de 18 ans.
                                 </label>
                             </div>
                         </div>
@@ -479,31 +480,31 @@ export default function RegisterForm() {
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full bg-[#1e40af] hover:bg-[#1e3a8a] text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-900/20 transition-all duration-300 transform active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed mt-4 text-base"
+                    className="soft-press mt-2 h-[52px] w-full rounded-2xl bg-[#1f4e9c] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] hover:bg-[#173f80] disabled:opacity-60"
                 >
                     {isLoading ? 'Traitement...' : step === 3 ? "S'inscrire" : 'Suivant'}
                 </button>
 
-                <div className="text-center mt-6">
-                    <p className="text-gray-600 text-sm font-medium">
+                <div className="pt-2 text-center">
+                    <p className="text-[14px] text-[var(--ink-2)]">
                         Vous avez un compte?{' '}
-                        <Link href="/login" className="text-[#002d72] font-bold hover:underline">
-                            Se Connecter
+                        <Link href="/login" className="font-semibold text-[var(--info)]">
+                            Se connecter
                         </Link>
                     </p>
                 </div>
 
                 {/* Google Register */}
                 <div className="relative my-2 flex items-center">
-                    <div className="flex-grow border-t border-gray-200"></div>
-                    <span className="mx-3 text-xs text-gray-400 font-medium">ou</span>
-                    <div className="flex-grow border-t border-gray-200"></div>
+                    <div className="flex-grow border-t border-[var(--soft-line)]"></div>
+                    <span className="mx-3 text-[12px] font-medium text-[var(--ink-3)]">ou</span>
+                    <div className="flex-grow border-t border-[var(--soft-line)]"></div>
                 </div>
                 <button
                     type="button"
                     onClick={handleGoogleRegister}
                     disabled={isGoogleLoading}
-                    className="w-full flex items-center justify-center gap-3 border-2 border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-3.5 rounded-xl transition-all duration-300 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="soft-press flex h-[52px] w-full items-center justify-center gap-3 rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] font-semibold text-[var(--ink)] shadow-[var(--soft-shadow)] disabled:opacity-70"
                 >
                     {isGoogleLoading ? (
                         <span className="text-sm">Redirection...</span>

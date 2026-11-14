@@ -3,27 +3,32 @@
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, User, CreditCard as IdCard, Mail, Phone, Save } from 'lucide-react';
+import { User, CreditCard as IdCard, Mail, Phone, Save } from 'lucide-react';
+import { FieldLabel, PageHeader, PrimaryButton, Screen, TextField } from '@/components/ui/kit';
 import { useTheme } from '@/components/ThemeProvider';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import api from '@/lib/axios';
 import { useRouter } from 'next/navigation';
+import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
 
 export default function EditProfile() {
     const { t } = useTranslation();
     const { theme } = useTheme();
     const router = useRouter();
 
-    const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phoneCode: '',
-        phoneNumber: '',
+    const [formData, setFormData] = useState(() => {
+        const cached = getCache<any>(CACHE_KEYS.USER_PROFILE);
+        return {
+            firstName: cached?.first_name || '',
+            lastName: cached?.last_name || '',
+            email: cached?.email || '',
+            phoneCode: '',
+            phoneNumber: cached?.phone_number || '',
+        };
     });
 
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(() => !getCache(CACHE_KEYS.USER_PROFILE));
 
     useEffect(() => {
         const token = localStorage.getItem('accessToken');
@@ -44,6 +49,7 @@ export default function EditProfile() {
                     email: profileData.email || '',
                     phoneNumber: profileData.phone_number || '',
                 }));
+                setCache(CACHE_KEYS.USER_PROFILE, profileData);
             } catch (error: unknown) {
                 console.error('Error fetching profile data:', error);
             } finally {
@@ -87,74 +93,53 @@ export default function EditProfile() {
         }
     };
 
-    if (loading) return <p className="p-6 text-center text-white">{t('Loading profile...')}</p>;
+    if (loading) {
+        return (
+            <Screen>
+                <PageHeader title="Modifier le profil" backHref="/profile" />
+                <div className="space-y-3 px-5 pt-4">
+                    {[0, 1, 2, 3].map((i) => <div key={i} className="h-[54px] rounded-2xl skeleton-shimmer" />)}
+                </div>
+            </Screen>
+        );
+    }
+
+    const fields = [
+        { id: 'firstName', label: 'Prénom', name: 'firstName', icon: User, placeholder: 'Prénom', type: 'text' },
+        { id: 'lastName', label: 'Nom', name: 'lastName', icon: IdCard, placeholder: 'Nom', type: 'text' },
+        { id: 'email', label: 'E-mail', name: 'email', icon: Mail, placeholder: 'vous@exemple.com', type: 'email' },
+        { id: 'phoneNumber', label: 'Téléphone', name: 'phoneNumber', icon: Phone, placeholder: 'Numéro de téléphone', type: 'tel' },
+    ];
 
     return (
-        <div className={`min-h-screen ${theme.colors.background} pb-24 pt-[env(safe-area-inset-top)]`}>
+        <Screen>
             <Head>
                 <title>{t("Modifier le profil")}</title>
-                <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0" />
             </Head>
+            <PageHeader title="Modifier le profil" backHref="/profile" />
 
-            <div className="bg-[#003399] pt-14 pb-12 px-6 rounded-b-[3rem] relative mb-8 shadow-2xl overflow-hidden">
-                <div className="max-w-lg mx-auto flex items-center relative">
-                    <button
-                        onClick={() => router.push('/profile')}
-                        className="text-white hover:opacity-70 transition-opacity shrink-0"
-                    >
-                        <ChevronLeft size={32} />
-                    </button>
-                    <h2 className="text-white text-xl md:text-2xl font-bold flex-1 text-center pr-8">
-                         Modifier le profil
-                    </h2>
-                </div>
-            </div>
-
-            <form onSubmit={handleUpdateDetails} className="px-5 space-y-8 max-w-lg mx-auto">
-                <div className="mb-6">
-                    <h4 className="text-[#002266] dark:text-blue-300 text-xl font-extrabold">Informations personnelles</h4>
-                    <p className="text-gray-400 text-xs mt-1">Mettez à jour vos informations de contact</p>
-                </div>
-
-                <div className="space-y-7">
-                    {[
-                        { id: 'firstName', label: 'Prénom', name: 'firstName', icon: User, placeholder: 'Prénom' },
-                        { id: 'lastName', label: 'Nom', name: 'lastName', icon: IdCard, placeholder: 'Nom' },
-                        { id: 'email', label: 'Email', name: 'email', icon: Mail, placeholder: 'Email', type: 'email' },
-                        { id: 'phoneNumber', label: 'Numéro de Téléphone', name: 'phoneNumber', icon: Phone, placeholder: 'Numéro de Téléphone' }
-                    ].map((field) => (
-                        <div key={field.id} className="relative group">
-                            <label className={`absolute -top-3 left-5 px-1.5 ${theme.colors.d_text} opacity-60 text-xs font-bold ${theme.mode === 'dark' ? 'bg-slate-900' : 'bg-white'} group-focus-within:text-blue-600 transition-colors z-10`}>
-                                {field.label}
-                            </label>
-                            <div className={`flex items-center ${theme.mode === 'dark' ? 'bg-slate-900' : 'bg-white'} border ${theme.mode === 'dark' ? 'border-slate-800' : 'border-gray-100'} rounded-2xl p-3.5 shadow-sm focus-within:ring-2 focus-within:ring-blue-500/20 focus-within:border-blue-500 transition-all`}>
-                                <div className={`w-11 h-11 rounded-xl ${theme.mode === 'dark' ? 'bg-blue-900/20' : 'bg-blue-50'} flex items-center justify-center mr-4 shrink-0`}>
-                                    <field.icon className="text-blue-600 dark:text-blue-400" size={22} />
-                                </div>
-                                <input
-                                    type={field.type || "text"}
-                                    name={field.name}
-                                    placeholder={field.placeholder}
-                                    value={formData[field.name as keyof typeof formData]}
-                                    onChange={handleChange}
-                                    className={`flex-1 text-lg font-bold bg-transparent outline-none ${theme.colors.text} min-w-0`}
-                                    required
-                                />
-                            </div>
+            <form onSubmit={handleUpdateDetails} className="mx-auto max-w-lg space-y-4 px-5 pb-24 pt-3 stagger">
+                {fields.map((field) => (
+                    <div key={field.id}>
+                        <FieldLabel>{field.label}</FieldLabel>
+                        <div className="relative">
+                            <field.icon className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[var(--ink-3)]" />
+                            <TextField
+                                type={field.type}
+                                name={field.name}
+                                placeholder={field.placeholder}
+                                value={formData[field.name as keyof typeof formData]}
+                                onChange={handleChange}
+                                className="pl-11"
+                                required
+                            />
                         </div>
-                    ))}
-                </div>
-
-                <div className="pt-4">
-                    <button
-                        type="submit"
-                        className="w-full bg-[#003399] text-white py-5 rounded-2xl flex items-center justify-center gap-3 text-lg font-bold shadow-xl shadow-blue-900/20 active:scale-[0.98] transition-all"
-                    >
-                        <Save size={24} />
-                        Enregistrer
-                    </button>
+                    </div>
+                ))}
+                <div className="pt-3">
+                    <PrimaryButton type="submit" icon={<Save className="h-5 w-5" />}>Enregistrer</PrimaryButton>
                 </div>
             </form>
-        </div>
+        </Screen>
     );
 }

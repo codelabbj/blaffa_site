@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { useTheme } from './ThemeProvider';
 import api from '@/lib/axios';
 
-// const GOOGLE_WEB_CLIENT_ID = '753574948805-a9orslut92jefkocpfjpkut9uvp831o4.apps.googleusercontent.com';
 const GOOGLE_WEB_CLIENT_ID = '827338495555-adln59679pmgnetf452dtkj7dqa1263k.apps.googleusercontent.com';
 
 export default function LoginForm() {
@@ -63,18 +62,17 @@ export default function LoginForm() {
         }
     }, [resendTimer]);
 
-    // Google OAuth via redirection classique (plus fiable que GSI One Tap)
-    const handleGoogleLogin = () => {
-        setIsGoogleLoading(true);
-        const params = new URLSearchParams({
-            client_id: GOOGLE_WEB_CLIENT_ID,
-            redirect_uri: `${window.location.origin}/auth/google/callback`,
-            response_type: 'token id_token',
-            scope: 'openid email profile',
-            nonce: Math.random().toString(36).substring(2),
-        });
-        window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
-    };
+  const handleGoogleLogin = () => {
+    setIsGoogleLoading(true);
+    const params = new URLSearchParams({
+      client_id: GOOGLE_WEB_CLIENT_ID,
+      redirect_uri: `${window.location.origin}/auth/google/callback`,
+      response_type: 'token id_token',
+      scope: 'openid email profile',
+      nonce: Math.random().toString(36).substring(2),
+    });
+    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+  };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -121,9 +119,15 @@ export default function LoginForm() {
             }
 
             setNotification({ type: 'success', message: 'Connexion réussie! Redirection...' });
-            setTimeout(() => {
-                window.location.href = '/dashboard';
-            }, 500);
+
+            try {
+                const { bootstrapAfterLogin } = await import('@/lib/session-bootstrap');
+                await bootstrapAfterLogin();
+            } catch (bootstrapError) {
+                console.error('Session bootstrap error:', bootstrapError);
+            }
+
+            window.location.href = '/dashboard';
 
         } catch (error: any) {
             console.error('Login error:', error);
@@ -256,14 +260,15 @@ export default function LoginForm() {
     // Render forgot password flow
     if (isForgotPassword) {
         return (
-            <div className="w-full max-w-md mx-auto p-4 sm:p-6 bg-transparent">
-                <div className="mb-6 sm:mb-8">
-                    <h1 className="text-xl sm:text-2xl font-semibold text-gray-700 dark:text-gray-700 mb-2">Réinitialiser le mot de passe</h1>
+            <div className="w-full max-w-md mx-auto text-[var(--ink)]">
+                <div className="mb-7">
+                    <h1 className="text-[26px] font-bold tracking-tight mb-1">Réinitialiser le mot de passe</h1>
+                    <p className="text-[14px] text-[var(--ink-2)]">Suivez les étapes pour récupérer votre compte</p>
                 </div>
 
                 {/* Notification */}
                 {notification && (
-                    <div className={`mb-4 p-3 rounded text-sm ${notification.type === "success" ? "bg-green-100 text-green-700" : "bg-red-50 text-red-500"}`}>
+                    <div className={`mb-5 rounded-2xl px-4 py-3 text-[14px] font-medium animate-soft-rise ${notification.type === "success" ? "bg-[var(--ok-tint)] text-[var(--ok)]" : "bg-[var(--bad-tint)] text-[var(--bad)]"}`}>
                         {notification.message}
                     </div>
                 )}
@@ -273,12 +278,13 @@ export default function LoginForm() {
                     {forgotPasswordStep === 1 && (
                         <>
                             <div className="space-y-2">
-                                <label className="block text-sm font-normal text-gray-700">Adresse email pour recevoir l'OTP</label>
+                                <label className="block px-1 text-[13px] font-medium text-[var(--ink-2)]">Adresse email</label>
                                 <input
                                     type="email"
                                     value={forgotEmail}
                                     onChange={(e) => setForgotEmail(e.target.value)}
-                                    className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all"
+                                    placeholder="vous@exemple.com"
+                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                                     required
                                 />
                             </div>
@@ -286,18 +292,18 @@ export default function LoginForm() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full bg-[#1e40af] hover:bg-[#1e3a8a] text-white font-medium py-4 rounded-xl shadow-lg transition-all duration-300 disabled:opacity-70"
+                                className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press disabled:opacity-70"
                             >
-                                Réinitialiser le mot de passe
+                                Envoyer le code OTP
                             </button>
 
-                            <div className="text-center">
+                            <div className="text-center pt-4">
                                 <button
                                     type="button"
                                     onClick={() => handleBackToLogin()}
-                                    className="text-sm text-[#1e40af] hover:underline font-medium"
+                                    className="text-[14px] font-semibold text-[var(--info)]"
                                 >
-                                    Retour
+                                    ← Retour à la connexion
                                 </button>
                             </div>
                         </>
@@ -307,7 +313,7 @@ export default function LoginForm() {
                     {forgotPasswordStep === 2 && (
                         <>
                             <div className="space-y-4">
-                                <label className="block text-sm font-normal text-gray-700">Entrez le code</label>
+                                <label className="block px-1 text-[13px] font-medium text-[var(--ink-2)]">Entrez le code à 4 chiffres</label>
                                 <div className="flex gap-2 sm:gap-3 justify-center">
                                     {otp.map((digit, index) => (
                                         <input
@@ -319,7 +325,7 @@ export default function LoginForm() {
                                             value={digit}
                                             onChange={(e) => handleOtpChange(index, e.target.value)}
                                             onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                                            className="w-12 h-12 sm:w-16 sm:h-16 text-center text-xl sm:text-2xl font-semibold rounded-xl border-2 border-[#1e40af] bg-white text-gray-900 focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none transition-all"
+                                            className="h-14 w-14 rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] text-center text-2xl font-bold text-[var(--ink)] outline-none transition focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                                         />
                                     ))}
                                 </div>
@@ -328,20 +334,20 @@ export default function LoginForm() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full bg-[#1e40af] hover:bg-[#1e3a8a] text-white font-medium py-4 rounded-xl shadow-lg transition-all duration-300 disabled:opacity-70"
+                                className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press disabled:opacity-70"
                             >
-                                Réinitialiser le mot de passe
+                                Vérifier le code
                             </button>
 
-                            <div className="text-center space-y-1">
-                                <p className="text-sm font-medium text-gray-700">Pas reçu de code?</p>
+                            <div className="text-center space-y-2 pt-2">
+                                <p className="text-[14px] text-[var(--ink-2)]">Pas reçu de code ?</p>
                                 <button
                                     type="button"
                                     onClick={handleResendOtp}
                                     disabled={resendTimer > 0}
-                                    className={`text-sm ${resendTimer > 0 ? 'text-gray-400' : 'text-[#1e40af] hover:underline'}`}
+                                    className={`text-sm font-semibold ${resendTimer > 0 ? 'text-[var(--ink-3)] cursor-not-allowed' : 'text-[var(--info)]'}`}
                                 >
-                                    Appuyez ici pour renvoyer l'OTP {resendTimer > 0 && `dans ${resendTimer} secondes`}
+                                    {resendTimer > 0 ? `Renvoyer dans ${resendTimer}s` : 'Renvoyer le code'}
                                 </button>
                             </div>
                         </>
@@ -350,52 +356,56 @@ export default function LoginForm() {
                     {/* Step 3: New Password */}
                     {forgotPasswordStep === 3 && (
                         <>
-                            <div className="space-y-4">
-                                <label className="block text-sm font-normal text-gray-700">Nouveau mot de passe</label>
-
-                                <div className="relative">
-                                    <input
-                                        type={showNewPassword ? "text" : "password"}
-                                        value={newPassword}
-                                        onChange={(e) => setNewPassword(e.target.value)}
-                                        placeholder="ex: Tim00225@"
-                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowNewPassword(!showNewPassword)}
-                                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-                                    >
-                                        {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                                    </button>
+                            <div className="space-y-5">
+                                <div className="space-y-2">
+                                    <label className="block px-1 text-[13px] font-medium text-[var(--ink-2)]">Nouveau mot de passe</label>
+                                    <div className="relative">
+                                        <input
+                                            type={showNewPassword ? "text" : "password"}
+                                            value={newPassword}
+                                            onChange={(e) => setNewPassword(e.target.value)}
+                                            placeholder="ex: Tim00225@"
+                                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                            required
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowNewPassword(!showNewPassword)}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[var(--ink-3)] transition hover:bg-[var(--soft-muted)]"
+                                        >
+                                            {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                        </button>
+                                    </div>
                                 </div>
 
-                                <div className="relative">
-                                    <input
-                                        type={showConfirmPassword ? "text" : "password"}
-                                        value={confirmNewPassword}
-                                        onChange={(e) => setConfirmNewPassword(e.target.value)}
-                                        placeholder="ex: Tim00225@"
-                                        className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                                        required
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500"
-                                    >
-                                        {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-                                    </button>
+                                <div className="space-y-2">
+                                    <label className="block px-1 text-[13px] font-medium text-[var(--ink-2)]">Confirmer le mot de passe</label>
+                                    <div className="relative">
+                                        <input
+                                            type={showConfirmPassword ? "text" : "password"}
+                                            value={confirmNewPassword}
+                                            onChange={(e) => setConfirmNewPassword(e.target.value)}
+                                            placeholder="ex: Tim00225@"
+                                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                            required
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[var(--ink-3)] transition hover:bg-[var(--soft-muted)]"
+                                        >
+                                            {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
 
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full bg-[#1e40af] hover:bg-[#1e3a8a] text-white font-medium py-4 rounded-xl shadow-lg transition-all duration-300 disabled:opacity-70"
+                                className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press disabled:opacity-70"
                             >
-                                Mise à jour
+                                Mettre à jour le mot de passe
                             </button>
                         </>
                     )}
@@ -404,15 +414,21 @@ export default function LoginForm() {
                     {forgotPasswordStep === 4 && (
                         <>
                             <div className="text-center py-8">
-                                <p className="text-lg text-gray-700 mb-6">Votre mot de passe a été changé avec succès</p>
+                                <div className="w-16 h-16 bg-[var(--ok-tint)] rounded-full flex items-center justify-center mx-auto mb-4 animate-soft-pop">
+                                    <svg className="w-8 h-8 text-[var(--ok)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+                                <p className="text-lg font-semibold mb-1">C'est fait !</p>
+                                <p className="text-[var(--ink-2)]">Votre mot de passe a été changé avec succès</p>
                             </div>
 
                             <button
                                 type="button"
                                 onClick={() => handleBackToLogin(true)}
-                                className="w-full bg-[#1e40af] hover:bg-[#1e3a8a] text-white font-medium py-4 rounded-xl shadow-lg transition-all duration-300"
+                                className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press"
                             >
-                                Mise à jour
+                                Retour à la connexion
                             </button>
                         </>
                     )}
@@ -423,52 +439,51 @@ export default function LoginForm() {
 
     // Regular login form
     return (
-        <div className="w-full max-w-md mx-auto p-4 sm:p-6 bg-transparent">
+        <div className="w-full max-w-md mx-auto text-[var(--ink)]">
             {/* Header content matches image */}
-            <div className="mb-6 sm:mb-8 ">
-                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-gray-900 mb-2">Vous êtes de retour</h1>
-                <p className="text-gray-500 text-xs sm:text-sm">Faisons en sorte que cette journée soit exceptionnelle</p>
+            <div className="mb-7">
+                <h1 className="text-[28px] font-bold tracking-tight mb-1">Bon retour 👋</h1>
+                <p className="text-[15px] text-[var(--ink-2)]">Connectez-vous pour gérer vos dépôts et retraits.</p>
             </div>
 
             {/* Notification */}
             {notification && (
-                <div className={`mb-4 p-3 rounded text-sm ${notification.type === "success" ? "bg-green-100 text-green-700" : "bg-red-50 text-red-500"
-                    }`}>
+                <div className={`mb-5 rounded-2xl px-4 py-3 text-[14px] font-medium animate-soft-rise ${notification.type === "success" ? "bg-[var(--ok-tint)] text-[var(--ok)]" : "bg-[var(--bad-tint)] text-[var(--bad)]"}`}>
                     {notification.message}
                 </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
 
                 {/* Email Field */}
-                <div className="space-y-1">
-                    <label className="block text-sm font-medium text-gray-900 dark:text-gray-900">Email</label>
+                <div className="space-y-2">
+                    <label className="block px-1 text-[13px] font-medium text-[var(--ink-2)]">Email</label>
                     <input
                         type="text"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="ex: johndoe@gmail.com"
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 dark:bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-gray-400"
+                        placeholder="vous@exemple.com"
+                        className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                         required
                     />
                 </div>
 
                 {/* Password Field */}
-                <div className="space-y-1">
-                    <label className="block text-sm font-medium text-gray-900 dark:text-gray-900">Mot de passe</label>
+                <div className="space-y-2">
+                    <label className="block px-1 text-[13px] font-medium text-[var(--ink-2)]">Mot de passe</label>
                     <div className="relative">
                         <input
                             type={showPassword ? "text" : "password"}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Enter your password"
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 dark:bg-gray-50 text-gray-900 focus:ring-2 focus:ring-blue-600 focus:border-transparent outline-none transition-all placeholder:text-gray-400"
+                            placeholder="Votre mot de passe"
+                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
                             required
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[var(--ink-3)] transition hover:bg-[var(--soft-muted)]"
                         >
                             {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                         </button>
@@ -476,21 +491,21 @@ export default function LoginForm() {
                 </div>
 
                 {/* Remember Me & Forgot Password */}
-                <div className="flex items-center justify-between">
-                    <label className="flex items-center space-x-2 cursor-pointer">
+                <div className="flex items-center justify-between pt-1">
+                    <label className="flex items-center space-x-2.5 cursor-pointer group">
                         <input
                             type="checkbox"
                             checked={rememberMe}
                             onChange={(e) => setRememberMe(e.target.checked)}
-                            className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            className="h-5 w-5 cursor-pointer rounded-md accent-[#1f4e9c]"
                         />
-                        <span className="text-sm text-gray-900 dark:text-gray-900 font-medium">Se Souvenir</span>
+                        <span className="text-[14px] font-medium text-[var(--ink-2)]">Se souvenir de moi</span>
                     </label>
 
                     <button
                         type="button"
                         onClick={() => setIsForgotPassword(true)}
-                        className="text-sm font-medium text-[#FF6B6B] hover:text-[#ff5252]"
+                        className="text-[14px] font-semibold text-[var(--info)]"
                     >
                         Mot de passe oublié ?
                     </button>
@@ -500,22 +515,22 @@ export default function LoginForm() {
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full bg-[#1e40af] hover:bg-[#1e3a8a] text-white font-semibold py-4 rounded-xl shadow-lg shadow-blue-900/20 transition-all duration-300 transform active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed mt-4"
+                    className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                     {isLoading ? 'Connexion...' : 'Connexion'}
                 </button>
 
                 {/* Google Login Button */}
                 <div className="relative my-4 flex items-center">
-                    <div className="flex-grow border-t border-gray-200"></div>
-                    <span className="mx-3 text-xs text-gray-400 font-medium">ou</span>
-                    <div className="flex-grow border-t border-gray-200"></div>
+                    <div className="flex-grow border-t border-[var(--soft-line)]"></div>
+                    <span className="mx-3 text-[12px] font-medium text-[var(--ink-3)]">ou</span>
+                    <div className="flex-grow border-t border-[var(--soft-line)]"></div>
                 </div>
                 <button
                     type="button"
                     onClick={handleGoogleLogin}
                     disabled={isGoogleLoading}
-                    className="w-full flex items-center justify-center gap-3 border-2 border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-semibold py-3.5 rounded-xl transition-all duration-300 active:scale-95 disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="soft-press flex h-[52px] w-full items-center justify-center gap-3 rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] font-semibold text-[var(--ink)] shadow-[var(--soft-shadow)] disabled:opacity-70"
                 >
                     {isGoogleLoading ? (
                         <span className="text-sm">Connexion en cours...</span>
@@ -533,10 +548,10 @@ export default function LoginForm() {
                 </button>
 
                 {/* Register Link */}
-                <div className="text-center mt-6">
-                    <p className="text-gray-600 text-sm">
-                        Vous avez pas un compte?{' '}
-                        <Link href="/register" className="text-[#1e40af] font-bold hover:underline">
+                <div className="pt-6 text-center">
+                    <p className="text-[14px] text-[var(--ink-2)]">
+                        Vous n'avez pas de compte?{' '}
+                        <Link href="/register" className="font-semibold text-[var(--info)]">
                             S'inscrire
                         </Link>
                     </p>

@@ -11,7 +11,7 @@ export default function NotificationBadge({ className = '' }: { className?: stri
 
   return (
     <span
-      className={`absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white shadow-sm ${className}`}
+      className={`absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full border-2 border-[var(--soft-surface)] bg-[#f07a6a] px-1 text-[9px] font-bold text-white animate-soft-pop ${className}`}
     >
       {unread > 9 ? '9+' : unread}
     </span>

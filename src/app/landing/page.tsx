@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import StaticTransactionHistory from '@/components/StaticTransactionHistory';
 import { useTranslation } from 'react-i18next';
-// import Footer from '@/components/footer';
 import { useTheme } from '../../components/ThemeProvider';
-import { transformDriveLink } from '@/lib/link-utils';
-
-//import Advertisement_Hero from '@/components/Advertisement_Hero';
-//import { ArrowDownLeft, ArrowUpRight, Ticket, CreditCard } from 'lucide-react';
+import { Card, IconTile } from '@/components/ui/kit';
+import { ArrowDownLeft, ArrowUpRight, Coins, Ticket } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
 import {
   MessageCircle,
   X,
@@ -21,26 +21,54 @@ import {
 import Advertisement_Hero from '../../components/Advertisement_Hero';
 import AndroidDownloadButton from '../../components/AndroidDownloadButton';
 
-
-
 export default function LandingPage() {
   const { t } = useTranslation();
-  const [isLoading, setIsLoading] = useState(true);
+  const { theme } = useTheme();
+  const [isLoading, setIsLoading] = useState(() => !getCache(CACHE_KEYS.SETTINGS));
   const [isContactMenuOpen, setIsContactMenuOpen] = useState(false);
   const [telegramUrl, setTelegramUrl] = useState('');
+  const [cryptoEnable, setCryptoEnable] = useState(true);
+  const [depositEnable, setDepositEnable] = useState(true);
+  const [withdrawEnable, setWithdrawEnable] = useState(true);
+  const [couponEnable, setCouponEnable] = useState(true);
   const [downloadApkLink, setDownloadApkLink] = useState('');
-  // const [animateHeader, setAnimateHeader] = useState(false);
-  const { theme } = useTheme();
-
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
+    const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.classList.toggle('dark', savedTheme === 'dark');
   }, []);
 
-
   // Fetch settings to get telegram URL (without token) - with cache fallback
   useEffect(() => {
+    const applySettings = (settings: any) => {
+      if (settings?.telegram) {
+        setTelegramUrl(settings.telegram);
+      }
+      if (Object.prototype.hasOwnProperty.call(settings, 'crypto_enable')) {
+        setCryptoEnable(settings.crypto_enable);
+      }
+      if (Object.prototype.hasOwnProperty.call(settings, 'deposit_enable')) {
+        setDepositEnable(settings.deposit_enable);
+      }
+      if (Object.prototype.hasOwnProperty.call(settings, 'withdraw_enable')) {
+        setWithdrawEnable(settings.withdraw_enable);
+      }
+      if (Object.prototype.hasOwnProperty.call(settings, 'coupon_enable')) {
+        setCouponEnable(settings.coupon_enable);
+      }
+      const rawDownloadLink = settings?.dowload_apk_link || settings?.download_apk_link;
+      if (rawDownloadLink) {
+        setDownloadApkLink(rawDownloadLink);
+      }
+    };
+
+    // Try cache first
+    const cachedSettings = getCache(CACHE_KEYS.SETTINGS);
+    if (cachedSettings) {
+      applySettings(cachedSettings);
+      setIsLoading(false);
+    }
+
     const fetchTelegramUrl = async () => {
       try {
         const response = await fetch('https://api.blaffa.net/blaffa/v2/setting/', {
@@ -56,229 +84,90 @@ export default function LandingPage() {
 
         const settingsData = await response.json();
         const settings = Array.isArray(settingsData) ? settingsData[0] : settingsData;
-
-        if (settings?.telegram) {
-          setTelegramUrl(settings.telegram);
-        }
-
-        const rawDownloadLink = settings?.dowload_apk_link || settings?.download_apk_link;
-        if (rawDownloadLink) {
-          setDownloadApkLink(rawDownloadLink);
-        }
+        applySettings(settings);
+        setCache(CACHE_KEYS.SETTINGS, settings);
       } catch (error) {
         console.error('Error fetching telegram URL from settings:', error);
-        // Keep default fallback URL
+      } finally {
+        setIsLoading(false);
       }
     };
 
     fetchTelegramUrl();
   }, []);
 
-  // Simulates loading state
-  useEffect(() => {
-    // setAnimateHeader(true);
-    setTimeout(() => {
-      setIsLoading(false);
-    }, 1000);
-
-    // Show a notification after 3 seconds
-
-
-    // Trigger header animation
-    setTimeout(() => {
-      // setAnimateHeader(true);
-    }, 500);
-  }, []);
+  // Removed artificial loading delay
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br ${theme.colors.a_background} font-sans relative overflow-hidden`}>
-
-      {/* Background gradient effects */}
-      <div className="absolute top-20 -left-10 w-40 h-40 bg-blue-700/20 rounded-full blur-3xl animate-pulse-slow"></div>
-      <div className="absolute bottom-20 right-10 w-60 h-60 bg-blue-700/10 rounded-full blur-3xl animate-pulse-slow"></div>
-
-      {/* Loading overlay */}
+    <div className="relative flex min-h-screen flex-col bg-[var(--soft-bg)] text-[var(--ink)]">
       {isLoading && (
-        <div className="absolute inset-0 bg-gray-900/90 z-50 flex items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <div className="w-16 h-16 border-4 border-gray-700 border-t-blue-500 rounded-full animate-spin"></div>
-            <p className="text-gray-400">Loading Blaffa...</p>
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--soft-bg)]">
+          <div className="flex flex-col items-center gap-4">
+            <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-[20px] bg-white shadow-[var(--soft-shadow)] animate-soft-breathe">
+              <Image src="/logo.jpg" alt="Blaffa" width={52} height={52} className="object-contain" />
+            </div>
+            <div className="h-1 w-24 overflow-hidden rounded-full bg-[var(--soft-muted)]">
+              <div className="h-full w-1/2 rounded-full bg-[#1f4e9c] animate-[softSlide_1.1s_ease-in-out_infinite]" />
+            </div>
           </div>
         </div>
       )}
 
-      {/* Dashboard Header - Matching Reference Image */}
-      {/* Dashboard Header - Updated with Login/Register buttons */}
-      <header className={`bg-gradient-to-br ${theme.colors.a_background} border-b border-gray-200 dark:border-gray-800 sticky top-0 z-50`}>
-        <div className="w-full px-6">
-          <div className="flex items-center justify-between h-16">
-            {/* Left - Logo Only */}
-            <div className="flex items-center">
-              <Image src="/logo.jpg" alt="BLAFFA Logo" width={65} height={65} className="object-contain" />
+      <header className="sticky top-0 z-40 bg-[var(--soft-bg)]/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="flex items-center justify-between px-5 py-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-white shadow-[var(--soft-shadow)]">
+              <Image src="/logo.jpg" alt="Blaffa" width={38} height={38} className="object-contain" priority />
             </div>
-
-            {/* Right - Auth Buttons */}
-            <div className="flex items-center gap-3">
-              <a
-                href="/login"
-                className="bg-[#002d72] text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#00255e] transition-colors"
-              >
-                Connexion
-              </a>
-              <a
-                href="/register"
-                className="bg-transparent text-[#002d72] dark:text-blue-400 border border-[#002d72] dark:border-blue-400 px-4 py-2 rounded-lg text-sm font-medium hover:bg-[#002d72]/5 transition-colors"
-              >
-                Inscription
-              </a>
-            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link href="/login" className="soft-press rounded-full px-4 py-2.5 text-[14px] font-semibold text-[var(--ink)]">
+              Connexion
+            </Link>
+            <Link href="/register" className="soft-press rounded-full bg-[#1f4e9c] px-4 py-2.5 text-[14px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(31,78,156,0.6)]">
+              Inscription
+            </Link>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="py-4 px-6 w-full">
-        {/* Hero Banner & Download button */}
-        <div className="mb-6 space-y-4">
-          {/* Smart Professional Android Download Action */}
-          <div className="flex justify-center md:justify-end">
-            <AndroidDownloadButton downloadLink={downloadApkLink} />
+      <main className="flex-grow space-y-6 px-5 pb-32 pt-1 stagger">
+        <div className="flex justify-center md:justify-end">
+          <AndroidDownloadButton downloadLink={downloadApkLink} />
+        </div>
+        <Advertisement_Hero />
+
+        <Card className="flex justify-around px-2 py-4">
+          {[
+            { href: '/deposit', label: 'Dépôt', tone: 'ok' as const, icon: <ArrowDownLeft className="h-6 w-6" strokeWidth={2.2} /> },
+            { href: '/withdraw', label: 'Retrait', tone: 'bad' as const, icon: <ArrowUpRight className="h-6 w-6" strokeWidth={2.2} /> },
+            { href: '/coupon', label: 'Coupon', tone: 'warn' as const, icon: <Ticket className="h-6 w-6" strokeWidth={1.9} /> },
+          ].map((a) => (
+            <Link key={a.href} href={a.href} className="soft-press group flex flex-1 flex-col items-center gap-2 rounded-2xl px-1 py-1">
+              <IconTile tone={a.tone} size={58} className="rounded-[20px] transition-transform duration-300 group-active:scale-90">{a.icon}</IconTile>
+              <span className="text-[13.5px] font-semibold text-[var(--ink)]">{a.label}</span>
+            </Link>
+          ))}
+        </Card>
+
+        {cryptoEnable && (
+          <div className="grid grid-cols-2 gap-3">
+            <Link href="/crypto/buy" className="soft-press flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#1f4e9c] text-[14px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(31,78,156,0.5)]">
+              <BitcoinIcon className="h-[18px] w-[18px]" /> Achat crypto
+            </Link>
+            <Link href="/crypto/sell" className="soft-press flex h-12 items-center justify-center gap-2 rounded-2xl bg-[var(--info-tint)] text-[14px] font-semibold text-[var(--info)]">
+              <Coins className="h-[18px] w-[18px]" /> Vente crypto
+            </Link>
           </div>
+        )}
 
-          <Advertisement_Hero />
-        </div>
-
-        {/* Achat and Vente Buttons */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          {/* Achat Button - Filled */}
-          <a
-            href="/crypto/buy"
-            className="bg-[#1e3a8a] hover:bg-[#1e40af] text-white rounded-3xl py-3 px-6 flex items-center justify-center gap-3 transition-all duration-300 active:scale-95 shadow-lg"
-          >
-            <BitcoinIcon className="w-5 h-5" />
-            <span className="font-semibold text-lg">Achat</span>
-          </a>
-
-          {/* Vente Button - Outlined */}
-          <a
-            href="/crypto/sell"
-            className="bg-transparent border-2 border-[#1e3a8a] text-[#1e3a8a] dark:text-white dark:border-white hover:bg-[#1e3a8a]/5 rounded-3xl py-3 px-6 flex items-center justify-center gap-3 transition-all duration-300 active:scale-95"
-          >
-            <BitcoinIcon className="w-5 h-5" />
-            <span className="font-semibold text-lg">Vente</span>
-          </a>
-        </div>
-
-        {/* Centre d'activité Section */}
-        <div className="mb-6">
-          <h2 className={`text-xl font-semibold mb-4 ${theme.colors.text}`}>Centre d&apos; activite</h2>
-
-          <div className="flex justify-around items-start gap-4">
-            {/* Depot - Stylized Receive/Hand Icon */}
-            <a href="/deposit" className="flex flex-col items-center gap-2 group">
-              <div className="w-16 h-16 rounded-full bg-[#FFF0F0] dark:bg-red-900/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <svg className="w-8 h-8 text-[#FF4D4D] dark:text-red-400 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
-                </svg>
-              </div>
-              <span className={`text-[13px] font-medium ${theme.colors.text}`}>Depot</span>
-            </a>
-
-            {/* Retrait - Stylized Sent/Paper Plane Icon */}
-            <a href="/withdraw" className="flex flex-col items-center gap-2 group">
-              <div className="w-16 h-16 rounded-full bg-[#FFF0F0] dark:bg-red-900/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <svg className="w-8 h-8 text-[#FF4D4D] dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
-                </svg>
-              </div>
-              <span className={`text-[13px] font-medium ${theme.colors.text}`}>Retrait</span>
-            </a>
-
-            {/* Coupon - Stylized Ticket with % Icon */}
-            <a href="/coupon" className="flex flex-col items-center gap-2 group">
-              <div className="w-16 h-16 rounded-full bg-[#FFF0F0] dark:bg-red-900/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                <svg className="w-8 h-8 text-[#FF4D4D]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 7h.01" />
-                  <text x="12" y="16" fontSize="10" fill="currentColor" textAnchor="middle" fontWeight="bold" stroke="none">%</text>
-                </svg>
-              </div>
-              <span className={`text-[13px] font-medium ${theme.colors.text}`}>Coupon</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Activités récentes Section */}
-        <div className="mb-6">
+        <section>
           <StaticTransactionHistory />
-        </div>
-
-        {/* Floating Contact Button */}
-        <div className="fixed bottom-24 right-6 z-40">
-          {/* Expanded Menu */}
-          {isContactMenuOpen && (
-            <div className="absolute bottom-20 right-0 flex flex-col-reverse gap-3 mb-2">
-              {/* Telegram Button */}
-              <a
-                href={telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex items-center gap-3 bg-gradient-to-br ${theme.colors.background} ${theme.colors.hover} rounded-full px-4 py-2 shadow-lg transition-all duration-300 transform hover:scale-105`}
-                onClick={() => setIsContactMenuOpen(false)}
-              >
-                <span className={`text-sm font-medium ${theme.colors.text}`}>Telegram</span>
-                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center shadow-md">
-                  <Send className="w-6 h-6 text-white" />
-                </div>
-              </a>
-
-              {/* WhatsApp Button */}
-              <a
-                href="https://wa.me/+2250566643821"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex items-center gap-3 bg-gradient-to-br ${theme.colors.background} ${theme.colors.hover} rounded-full px-4 py-2 shadow-lg transition-all duration-300 transform hover:scale-105`}
-                onClick={() => setIsContactMenuOpen(false)}
-              >
-                <span className={`text-sm font-medium ${theme.colors.text}`}>WhatsApp</span>
-                <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-md">
-                  <Image src='/whatsapp.png' width="24" height="24" className="w-6 h-6" alt='whatsapp' />
-                </div>
-              </a>
-            </div>
-          )}
-
-          {/* Main FAB Button */}
-          <button
-            onClick={() => setIsContactMenuOpen(!isContactMenuOpen)}
-            className={`group flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-[#002d72] dark:bg-blue-600 hover:bg-[#00255e] dark:hover:bg-blue-500 rounded-full shadow-[0_10px_30px_rgba(0,45,114,0.4)] transition-all duration-300 transform hover:scale-105 active:scale-95`}
-          >
-            {/* Icon - Custom square chat bubble with lines */}
-            <div className={`transform transition-all duration-300 ${isContactMenuOpen ? 'rotate-90' : 'rotate-0'}`}>
-              {isContactMenuOpen ? (
-                <X className="w-8 h-8 text-white" />
-              ) : (
-                <svg
-                  width="32"
-                  height="32"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="text-white"
-                >
-                  <path d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2Z" fill="white" />
-                  <rect x="6" y="6" width="12" height="2" rx="1" fill="currentColor" className="text-[#002d72] dark:text-blue-600" />
-                  <rect x="6" y="10" width="12" height="2" rx="1" fill="currentColor" className="text-[#002d72] dark:text-blue-600" />
-                  <rect x="6" y="14" width="8" height="2" rx="1" fill="currentColor" className="text-[#002d72] dark:text-blue-600" />
-                </svg>
-              )}
-            </div>
-          </button>
-        </div>
-
-        {/* <Footer /> */}
-
+        </section>
       </main>
     </div>
   );
 }
+
+
+
