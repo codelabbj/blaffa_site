@@ -51,6 +51,9 @@ export function PlatformStep<T extends AppLike>({ title, hint, platforms, loadin
 
 /* 2. ID utilisateur */
 type SearchResult = { Name?: string; UserId?: number; CurrencyId?: number };
+/** Bouton « + Ajouter » des maquettes (même style que l'écran des numéros). */
+const ADD_STYLE: React.CSSProperties = { display: 'block', margin: '14px 16px 0', border: '1.5px dashed #b9cbf3', background: '#eaeffd', color: '#1f4fd8', borderRadius: 15, padding: 15, textAlign: 'center', fontSize: 13.5, fontWeight: 750 };
+
 export function BetIdStep({ flow, platform, savedIds, onSavedIds, onBack, onSelect }: {
   flow: 'Dépôt' | 'Retrait'; platform: AppLike; savedIds: SavedId[]; onSavedIds: (ids: SavedId[]) => void;
   onBack: () => void; onSelect: (betId: string) => void;
@@ -60,6 +63,8 @@ export function BetIdStep({ flow, platform, savedIds, onSavedIds, onBack, onSele
   const [error, setError] = useState('');
   const [found, setFound] = useState<SearchResult | null>(null);
   const [notFound, setNotFound] = useState('');
+  // Comme l'ancien écran : la liste d'abord, le champ seulement après « Ajouter un nouvel ID ».
+  const [adding, setAdding] = useState(false);
   const ids = filterIdsForPlatform(savedIds as never[], platform.id) as unknown as SavedId[];
   const name = appLabel(platform);
   const betId = value.trim();
@@ -73,6 +78,7 @@ export function BetIdStep({ flow, platform, savedIds, onSavedIds, onBack, onSele
       onSavedIds(appendSavedIdToCache(saved) as unknown as SavedId[]);
       setFound(null);
       setValue('');
+      setAdding(false);
       onSelect(betId);
     } catch (e) {
       setFound(null);
@@ -116,19 +122,21 @@ export function BetIdStep({ flow, platform, savedIds, onSavedIds, onBack, onSele
     <Mx n="03">
       <div className="hd"><Press as="span" className="bk" aria-label="Retour" onClick={onBack}>←</Press><h1>{`${flow} - ID Utilisateur`}</h1></div>
       <div className="step">{`2. Choisissez ou créez votre ID pour ${name}`}</div>
+      {adding && (
       <form className="panel" onSubmit={submit}>
         <label htmlFor="bx-betid">Nouvel identifiant</label>
         <div className="inp"><span className="ii">⚑</span>
-          <input id="bx-betid" placeholder="Entrez votre ID" inputMode="numeric" autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} />
+          <input id="bx-betid" placeholder="Entrez votre ID" inputMode="numeric" autoComplete="off" autoFocus value={value} onChange={(e) => setValue(e.target.value)} />
         </div>
         <div className="hint">Le système recherchera automatiquement le compte.</div>
         <div className="btns">
-          <Press className="bt annul" onClick={() => { if (value) setValue(''); else onBack(); }}>Annuler</Press>
+          <Press className="bt annul" onClick={() => { setValue(''); setError(''); setAdding(false); }}>Annuler</Press>
           <Press className="bt enr" loading={busy && !found} onClick={submit}>Enregistrer</Press>
         </div>
       </form>
+      )}
       {error && <div className="err0">{error}</div>}
-      {ids.length > 0 && (
+      {!adding && ids.length > 0 && (
         <>
           <div className="sv">Vos IDs sauvegardés</div>
           <div className="liste">
@@ -140,6 +148,9 @@ export function BetIdStep({ flow, platform, savedIds, onSavedIds, onBack, onSele
             ))}
           </div>
         </>
+      )}
+      {!adding && (
+        <Press className="add" style={ADD_STYLE} onClick={() => { setError(''); setAdding(true); }}>+ Ajouter un nouvel ID</Press>
       )}
       {(found || notFound) && (
         <div className="dim" role="dialog" aria-modal="true" onClick={() => { setFound(null); setNotFound(''); }}>
