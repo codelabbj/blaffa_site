@@ -66,7 +66,6 @@ function WavePay({ tx, left, busy, error, onBack, onCancel }: Props) {
       </div>
       {error && <div className="err0">{error}</div>}
       <div className="btns">
-        <Press className="bt wv" onClick={() => { window.location.href = tx.transaction_link || 'wave://'; }}>Ouvrir Wave →</Press>
         <Press className="bt annul" off={busy} onClick={onCancel}>Annuler la demande</Press>
       </div>
     </Mx>
@@ -78,7 +77,8 @@ function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const mtn = netKey(tx.network) === 'mtn';
-  const code = (tx.network?.tape_code || '').trim() || (mtn ? '*133#' : '');
+  // Code à taper fourni par le backend (réseau), jamais inventé côté app.
+  const code = (tx.network?.tape_code || '').trim();
   return (
     <Mx n="11" fit>
       <div className="mtnwrap">
@@ -153,7 +153,6 @@ function LinkPay({ tx, left, busy, error, onBack, onCancel }: Props) {
 }
 
 /* ------------------- Moov : code USSD préparé (maquette 13) ---------------- */
-const SECRET = /[{[<(]?\s*(?:code[\s_-]*secret|votre[\s_-]*code|pin|xxxx+)\s*[}\])>]?/i;
 const CALL_BG: Record<string, React.CSSProperties> = {
   orange: { background: 'linear-gradient(135deg,#ff9a3d,#ef6f00)', boxShadow: '0 8px 18px rgba(239,111,0,.3)' },
 };
@@ -162,8 +161,9 @@ function UssdPay({ tx, left, busy, error, onBack, onCancel }: Props) {
   const img = logoImg(tx.network?.image);
   const key = netKey(tx.network);
   const moov = key === 'moov';
+  // Code USSD renvoyé par le backend BetPay pour cette transaction, affiché et composé tel quel.
   const code = payUssd(tx);
-  const parts = code.split(SECRET);
+  const [copied, setCopied] = useState(false);
   return (
     <Mx n="13" fit>
       <div className="vwrap">
@@ -176,10 +176,11 @@ function UssdPay({ tx, left, busy, error, onBack, onCancel }: Props) {
         </div>
         <div className="ussd">
           <div className="l">CODE DÉJÀ PRÉPARÉ</div>
-          <div className="c">{parts.map((p, i) => <React.Fragment key={i}>{i > 0 && <em>code secret</em>}{p}</React.Fragment>)}</div>
+          <div className="c" style={{ wordBreak: 'break-all' }}>{code}</div>
           <div className="s">Votre code secret vous sera demandé à l&apos;écran.</div>
         </div>
-        <Press className="vcall" style={moov ? undefined : CALL_BG[key] || { background: 'linear-gradient(135deg,#1f4fd8,#24407e)', boxShadow: '0 8px 18px rgba(31,79,216,.27)' }} onClick={() => dial(parts[0])}>▶ Lancer le paiement</Press>
+        <Press className="vcall" style={moov ? undefined : CALL_BG[key] || { background: 'linear-gradient(135deg,#1f4fd8,#24407e)', boxShadow: '0 8px 18px rgba(31,79,216,.27)' }} onClick={() => dial(code)}>▶ Lancer le paiement</Press>
+        <Press className="vcancel" style={{ marginTop: 0, color: '#1f4fd8' }} onClick={async () => setCopied(await copyText(code))}>{copied ? '✓ Code copié' : '⧉ Copier le code'}</Press>
         <div className="vsteps">
           <div className="vsr"><span className="n">1</span><span className="x">Appuyez sur <b>Lancer le paiement</b>.</span></div>
           <div className="vsr"><span className="n">2</span><span className="x"><b style={{ color: '#9c1f1e' }}>Ne modifiez rien, surtout pas le montant.</b></span></div>

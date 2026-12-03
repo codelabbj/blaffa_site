@@ -104,6 +104,16 @@ export function PageHeader({
   };
   return (
     <header className="sticky top-0 z-40 bg-[var(--soft-bg)]/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
+      {large && hideBack ? (
+        /* Page d'onglet : titre collé en haut, comme l'accueil (pas de ligne vide). */
+        <div className="flex items-start gap-3 px-5 pb-3 pt-5">
+          <div className="min-w-0 flex-1 animate-soft-rise">
+            <h1 className="text-[28px] font-bold leading-tight tracking-tight">{title}</h1>
+            {subtitle && <p className="mt-1 text-sm text-[var(--ink-2)]">{subtitle}</p>}
+          </div>
+          {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
+        </div>
+      ) : (<>
       <div className="flex h-14 items-center gap-2 px-4">
         {!hideBack && (
           <button
@@ -130,6 +140,7 @@ export function PageHeader({
           {subtitle && <p className="mt-1 text-sm text-[var(--ink-2)]">{subtitle}</p>}
         </div>
       )}
+      </>)}
     </header>
   );
 }
