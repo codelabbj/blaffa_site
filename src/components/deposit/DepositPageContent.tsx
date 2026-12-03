@@ -242,7 +242,12 @@ export default function Deposits() {
     const tooHigh = value > limits.max;
     const bonus = Number(platform.deposit_bonus_percent) || 0;
     const received = Math.floor(value * (1 + bonus / 100));
-    const notice = network.deposit_message || platform.deposit_message;
+    // Messages du backend, comme l'ancien écran : réseau, consigne (tape_code), plateforme.
+    const notices = [
+      { text: network.deposit_message, bg: '#eff4fe', fg: '#24407e' },
+      { text: network.tape_code, bg: '#e9f8ef', fg: '#17663a' },
+      { text: platform.deposit_message, bg: '#fff6e5', fg: '#8a5a00' },
+    ].filter((n) => (n.text || '').trim());
     const aTile = appTile(platform);
     const wave = netKey(network) === 'wave';
     const nTile = netTile(network, wave ? 'w' : null);
@@ -275,6 +280,7 @@ export default function Deposits() {
             <div className="vsteps" style={{ marginTop: 12 }}>
               <div className="vsr"><span className="n">i</span><span className="x">Sur <b>{netName}</b>, aucun paiement n&apos;est possible <b>{`en dessous de ${spaced(limits.min)} FCFA`}</b>. Augmentez le montant pour continuer.</span></div>
             </div>
+            {notices.map((n, i) => <div key={i} className="fb" style={{ margin: '9px 16px 0', background: n.bg, color: n.fg }}>{n.text}</div>)}
             <div className="m07" style={{ marginTop: 'auto' }}>{pad}</div>
             <div style={{ padding: '11px 16px 15px' }}><Press className={`wbt ${amountOk ? '' : 'off'}`} off={!amountOk} onClick={() => go('confirm')}>Continuer</Press></div>
           </div>
@@ -310,7 +316,7 @@ export default function Deposits() {
           <div className="sepa"><span className="ar">↓</span><span className="ln" /><span className="tg">{bonus > 0 ? `Crédit automatique +${bonus}%` : 'Crédit automatique'}</span><span className="ln" /></div>
           <div className="pr"><div className="lg x" style={aTile.style}>{aTile.text}</div><div className="m"><div className="t">{`VOUS RECEVEZ SUR ${appLabel(platform)}`}</div><div className="d">{betId}</div></div><div className={`am ${amountOk ? 'in' : ''}`}>{amountOk ? `+${spaced(received)}` : '—'}</div></div>
         </div>
-        {notice && <div className="fb" style={{ margin: '9px 16px 0', background: '#eff4fe', color: '#24407e' }}>{notice}</div>}
+        {notices.map((n, i) => <div key={i} className="fb" style={{ margin: '9px 16px 0', background: n.bg, color: n.fg }}>{n.text}</div>)}
         {pad}
         <div className="btns"><Press className={`bt ${amountOk ? '' : 'off'}`} off={!amountOk} onClick={() => go('confirm')}>Continuer</Press></div>
       </Mx>
