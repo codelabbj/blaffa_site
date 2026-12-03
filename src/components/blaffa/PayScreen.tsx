@@ -77,8 +77,9 @@ function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const mtn = netKey(tx.network) === 'mtn';
-  // Code à taper fourni par le backend (réseau), jamais inventé côté app.
-  const code = (tx.network?.tape_code || '').trim();
+  // Code à composer : ussd_code du réseau dans le backend (ex. MTN *133#) ; tape_code = phrase d'instruction.
+  const code = (tx.network?.ussd_code || '').trim();
+  const note = (tx.network?.tape_code || '').trim();
   return (
     <Mx n="11" fit>
       <div className="mtnwrap">
@@ -103,7 +104,7 @@ function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
           <div className="mrw"><span className="l">Montant</span><span className="v">{amountX(tx)}</span></div>
           <div className="mrw"><span className="l">Crédité sur</span><span className="v">{credited(tx)}</span></div>
         </div>
-        <div className="mnote">Votre dépôt est validé <b>dès que vous confirmez</b> avec votre code secret.</div>
+        <div className="mnote">{note || <>Votre dépôt est validé <b>dès que vous confirmez</b> avec votre code secret.</>}</div>
         {error && <div className="err0">{error}</div>}
         <Press className="mcancel" off={busy} onClick={onCancel}>Annuler la demande</Press>
       </div>
