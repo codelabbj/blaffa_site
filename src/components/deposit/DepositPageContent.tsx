@@ -24,6 +24,7 @@ interface Platform {
 interface DepositTx {
   id: string; amount: number; type_trans: string; status: string; reference: string; created_at: string;
   seconds_left?: number | null; phone_number?: string; user_app_id?: string; network?: FlowNetwork; app?: Platform;
+  ussd_code?: string | null; transaction_link?: string | null; payment_phone?: string | null;
 }
 type Step = 'platform' | 'betId' | 'network' | 'phone' | 'addPhone' | 'amount' | 'confirm' | 'initiated';
 
@@ -96,11 +97,10 @@ export default function Deposits() {
       if (token) {
         const { data } = await api.get<DepositTx>('/blaffa/last-transaction');
         const end = payDeadline(data);
-        if (data?.type_trans === 'deposit' && end && end > Date.now()) {
-          setTx(data);
-          setDeadline(end);
-          setJustCreated(false);
-          setStep('initiated');
+        if (data?.type_trans === 'deposit' && end && end > Date.now() && data.id) {
+          // Demande encore valable : directement sur l'écran de paiement (plus de page intermédiaire).
+          router.replace(`/transaction/detail?id=${data.id}&pay=1`);
+          return;
         }
       }
     } catch { /* aucune transaction */ }
@@ -172,16 +172,28 @@ export default function Deposits() {
         source: 'web',
       });
       setLastNetwork('deposit', network.id);
-      setTx({ ...data, network: data.network || network, app: data.app || platform });
-      // Le décompte part tout de suite, sans dépendre d'une ancienne transaction.
-      setDeadline(payDeadline(data) ?? Date.now() + PAY_WINDOW_SECONDS * 1000);
-      setJustCreated(true);
-      setStep('initiated');
+      // Comme l'ancien code : on lance le paiement tout de suite puis on ouvre l'écran de paiement.
+      const { data: fin } = await api.post<DepositTx>('/blaffa/finalize-transaction-user', { reference: data.reference });
+      const ready = { ...data, ...(fin || {}) };
+      const wave = netKey(ready.network || network) === 'wave' && !!ready.payment_phone;
+      if (ready.ussd_code && !ready.transaction_link && !wave) dialUssd(ready.ussd_code);
+      router.push(`/transaction/detail?id=${ready.id || data.id}&pay=1`);
     } catch (e) {
       setError(apiErrorText(e));
-    } finally {
       setBusy(false);
     }
+  };
+
+  /** Ouvre le composeur avec le code USSD (comme l'ancien attemptDialerRedirect). */
+  const dialUssd = (code: string) => {
+    try {
+      const a = document.createElement('a');
+      a.href = `tel:${code.replace(/#/g, '%23')}`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 100);
+    } catch { /* composeur indisponible : le code reste affiché à l'écran */ }
   };
 
   const pay = async () => {
