@@ -77,8 +77,9 @@ function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const mtn = netKey(tx.network) === 'mtn';
-  // Code à composer : ussd_code du réseau dans le backend (ex. MTN *133#) ; tape_code = phrase d'instruction.
-  const code = (tx.network?.ussd_code || '').trim();
+  // Comme l'ancien code : un code à composer seulement si payment_by_ussd_code est coché sur le réseau.
+  // tape_code = phrase d'instruction.
+  const code = tx.network?.payment_by_ussd_code ? (tx.ussd_code || tx.network?.ussd_code || '').trim() : '';
   const note = (tx.network?.tape_code || '').trim();
   return (
     <Mx n="11" fit>
