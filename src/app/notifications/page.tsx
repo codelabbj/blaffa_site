@@ -409,7 +409,7 @@ export default function NotificationsPage() {
                     </div>
                   </div>
                   {!notification.is_read && (
-                    <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-[#1f4e9c] animate-soft-pop" />
+                    <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-[#1f4fd8] animate-soft-pop" />
                   )}
                 </div>
               );

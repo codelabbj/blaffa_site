@@ -388,7 +388,7 @@ const CouponPage = () => {
             {(userProfile?.can_publish_coupons || userProfile?.is_staff) && (
               <button
                 onClick={() => router.push('/coupon/create')}
-                className="w-10 h-10 rounded-xl bg-[#1f4e9c] flex items-center justify-center text-white shadow-lg active:scale-95 transition-transform"
+                className="w-10 h-10 rounded-xl bg-[#1f4fd8] flex items-center justify-center text-white shadow-lg active:scale-95 transition-transform"
               >
                 <Plus size={24} strokeWidth={3} />
               </button>
@@ -431,7 +431,7 @@ const CouponPage = () => {
                   {platform.image ? (
                     <img src={platform.image} alt="" className="w-6 h-6 object-contain" />
                   ) : (
-                    <div className="w-6 h-6 bg-[#1f4e9c] rounded-md flex items-center justify-center text-white font-bold text-[10px]">
+                    <div className="w-6 h-6 bg-[#1f4fd8] rounded-md flex items-center justify-center text-white font-bold text-[10px]">
                       {platform.name.charAt(0)}
                     </div>
                   )}

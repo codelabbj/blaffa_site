@@ -8,7 +8,7 @@ import { useTheme } from '@/components/ThemeProvider';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import api from '@/lib/axios';
-import { Pencil, Shield, LogOut, Trash2, HelpCircle, CheckCircle2, Moon, Clock, FileText, AlertTriangle } from 'lucide-react';
+import { Pencil, Shield, LogOut, Trash2, HelpCircle, CheckCircle2, Clock, FileText, AlertTriangle } from 'lucide-react';
 import { Card, IconTile, ListRow, PageHeader, PrimaryButton, Screen, SectionTitle } from '@/components/ui/kit';
 import { getCache, setCache, clearCache, CACHE_KEYS } from '@/lib/cache';
 import NotificationChannelsPanel, { useNotificationChannelStatus } from '@/components/NotificationChannelsPanel';
@@ -16,7 +16,6 @@ import { ProfileSkeleton } from '@/components/skeletons/PageSkeletons';
 
 export default function Profile() {
   const { t } = useTranslation();
-  const { theme, toggleTheme } = useTheme();
   const router = useRouter();
 
   const [formData, setFormData] = useState(() => {
@@ -132,7 +131,7 @@ export default function Profile() {
       <div className="space-y-6 px-5 stagger">
         {/* Carte identité */}
         <Card className="flex items-center gap-4 p-4">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#1f4e9c] text-xl font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,78,156,0.6)] animate-soft-pop">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#1f4fd8] text-xl font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,79,216,0.6)] animate-soft-pop">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
@@ -156,22 +155,6 @@ export default function Profile() {
         <Card className="p-4">
           <NotificationChannelsPanel mode="profile" showHeader onStatusChange={refreshChannelStatus} />
         </Card>
-
-        <section>
-          <SectionTitle>Préférences</SectionTitle>
-          <Card className="overflow-hidden">
-            <ListRow
-              icon={<IconTile tone="violet" size={36} className="rounded-xl"><Moon className={iconCls} /></IconTile>}
-              title="Mode sombre"
-              onClick={toggleTheme}
-              right={
-                <span className={`relative h-7 w-12 rounded-full transition-colors duration-300 ${theme.mode === 'dark' ? 'bg-[#1f4e9c]' : 'bg-[var(--soft-line)]'}`}>
-                  <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${theme.mode === 'dark' ? 'translate-x-[22px]' : 'translate-x-0.5'}`} />
-                </span>
-              }
-            />
-          </Card>
-        </section>
 
         <section>
           <SectionTitle>Compte</SectionTitle>

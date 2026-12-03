@@ -66,9 +66,11 @@ api.interceptors.response.use(
 
       originalRequest._retry = true;
       isRefreshing = true;
+      let sentRefresh: string | null = null;
 
       try {
         const refreshToken = localStorage.getItem('refreshToken');
+        sentRefresh = refreshToken;
         if (!refreshToken) {
           // No refresh token available, redirect to login
           localStorage.removeItem('accessToken');
@@ -101,12 +103,17 @@ api.interceptors.response.use(
         // Retry the original request
         return api(originalRequest);
       } catch (refreshError) {
-        // If refresh fails, clear tokens and redirect to login
-        console.error('Failed to refresh token:', refreshError);
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        window.location.href = '/login';
         processQueue(refreshError);
+        // Déconnexion uniquement si le serveur refuse vraiment la session (401).
+        // Coupure réseau, délai dépassé ou erreur serveur : on garde la session.
+        const refused = axios.isAxiosError(refreshError)
+          && refreshError.response?.status === 401
+          && refreshError.config?.url?.endsWith('/auth/refresh');
+        if (refused && localStorage.getItem('refreshToken') === sentRefresh) {
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          window.location.href = '/login';
+        }
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

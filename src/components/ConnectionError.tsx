@@ -30,7 +30,7 @@ const ConnectionError: React.FC<ConnectionErrorProps> = ({ onRetry, message }) =
       
       <button
         onClick={onRetry}
-        className="soft-press flex h-11 items-center gap-2 rounded-full bg-[#1f4e9c] px-6 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)]"
+        className="soft-press flex h-11 items-center gap-2 rounded-full bg-[#1f4fd8] px-6 text-[14px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)]"
       >
         <RefreshCcw size={16} />
         {t('Réessayer')}

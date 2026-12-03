@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { Receipt } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/axios';
 import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
 import { useWebSocket } from '@/context/WebSocketContext';
-import { Card, EmptyState, SectionTitle, TransactionRow, TransactionRowSkeleton } from '@/components/ui/kit';
+import ActivityCard from '@/components/blaffa/ActivityCard';
 
 // Define the App interface
 interface App {
@@ -397,34 +396,19 @@ export default function TransactionHistory() {
   const showSkeleton = loading && page === 1 && transactions.length === 0 && !getCache(CACHE_KEYS.RECENT_TRANSACTIONS);
 
   return (
-    <div>
-      <SectionTitle
-        action={
-          <Link href="/all_transactions" className="soft-press rounded-full px-3 py-1 text-[13px] font-semibold text-[var(--info)] bg-[var(--info-tint)]">
-            Voir tout
-          </Link>
-        }
-      >
-        Activités récentes
-      </SectionTitle>
-      <Card className="overflow-hidden">
+    <>
+      <div className="bx-sec"><h3>Activités récentes</h3><Link href="/all_transactions">Voir tout</Link></div>
+      <div className="bx-list">
         {showSkeleton ? (
-          <TransactionRowSkeleton count={4} />
+          [0, 1, 2].map((i) => <div key={i} className="h-[70px] rounded-2xl skeleton-shimmer" />)
         ) : visible.length === 0 ? (
-          <EmptyState
-            icon={<Receipt className="h-7 w-7" />}
-            title="Aucune activité pour l'instant"
-            text="Vos dépôts et retraits apparaîtront ici."
-          />
+          <div className="bx-empty">Vos dépôts et retraits apparaîtront ici.</div>
         ) : (
-          <div className="divide-y divide-[var(--soft-line)]">
-            {visible.map((item, i) => (
-              <TransactionRow key={item.id} tx={item.transaction} index={i} onClick={() => openTransactionDetails(item)} />
-            ))}
-          </div>
+          visible.filter((item) => item.transaction).map((item) => (
+            <ActivityCard key={item.id} tx={item.transaction} onClick={() => openTransactionDetails(item)} />
+          ))
         )}
-      </Card>
-    </div>
+      </div>
+    </>
   );
 }
-

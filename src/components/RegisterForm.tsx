@@ -228,7 +228,7 @@ export default function RegisterForm() {
                 {[1, 2, 3].map((s) => (
                     <div key={s} className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--soft-muted)]">
                         <div
-                            className={`absolute inset-y-0 left-0 rounded-full bg-[#1f4e9c] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${s <= step ? 'w-full' : 'w-0'}`}
+                            className={`absolute inset-y-0 left-0 rounded-full bg-[#1f4fd8] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${s <= step ? 'w-full' : 'w-0'}`}
                         />
                     </div>
                 ))}
@@ -269,7 +269,7 @@ export default function RegisterForm() {
                                 type="button"
                                 onClick={handleRegisterWithoutWhatsapp}
                                 disabled={isLoading}
-                                className="soft-press h-[52px] w-full rounded-2xl bg-[#1f4e9c] text-[15px] font-semibold text-white disabled:opacity-60"
+                                className="soft-press h-[52px] w-full rounded-2xl bg-[#1f4fd8] text-[15px] font-semibold text-white disabled:opacity-60"
                             >
                                 {isLoading ? 'Inscription...' : 'Continuer'}
                             </button>
@@ -298,7 +298,7 @@ export default function RegisterForm() {
                                 value={lastName}
                                 onChange={(e) => setLastName(e.target.value)}
                                 placeholder="ex: JOHN"
-                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                 required
                             />
                         </div>
@@ -309,7 +309,7 @@ export default function RegisterForm() {
                                 value={firstName}
                                 onChange={(e) => setFirstName(e.target.value)}
                                 placeholder="ex: Doe"
-                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                 required
                             />
                         </div>
@@ -320,7 +320,7 @@ export default function RegisterForm() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="ex: johndoe@gmail.com"
-                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                 required
                             />
                         </div>
@@ -334,7 +334,7 @@ export default function RegisterForm() {
                             <label className="mb-2 block px-1 text-[13px] font-medium text-[var(--ink-2)]">
                                 {useWhatsapp ? 'Numéro WhatsApp' : 'Téléphone'}
                             </label>
-                            <div className="relative flex h-[54px] overflow-visible rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] transition focus-within:border-[#1f4e9c] focus-within:ring-4 focus-within:ring-[#1f4e9c]/10">
+                            <div className="relative flex h-[54px] overflow-visible rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] transition focus-within:border-[#1f4fd8] focus-within:ring-4 focus-within:ring-[#1f4fd8]/10">
                                 {/* Country Code Selector (Interactive Dropdown) */}
                                 <div className="relative" ref={dropdownRef}>
                                     <button
@@ -358,7 +358,7 @@ export default function RegisterForm() {
                                                         value={countrySearch}
                                                         onChange={(e) => setCountrySearch(e.target.value)}
                                                         placeholder="Search country"
-                                                        className="w-full rounded-xl border border-[var(--soft-line)] bg-[var(--soft-muted)] py-2.5 pl-4 pr-10 text-sm text-[var(--ink)] outline-none focus:border-[#1f4e9c]"
+                                                        className="w-full rounded-xl border border-[var(--soft-line)] bg-[var(--soft-muted)] py-2.5 pl-4 pr-10 text-sm text-[var(--ink)] outline-none focus:border-[#1f4fd8]"
                                                     />
                                                     <Search size={18} className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ink-3)]" />
                                                 </div>
@@ -424,7 +424,7 @@ export default function RegisterForm() {
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="ex: Tim00225@"
-                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                     required
                                 />
                                 <button
@@ -444,7 +444,7 @@ export default function RegisterForm() {
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     placeholder="ex: Tim00225@"
-                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                     required
                                 />
                                 <button
@@ -464,12 +464,12 @@ export default function RegisterForm() {
                                     type="checkbox"
                                     checked={termsAccepted}
                                     onChange={(e) => setTermsAccepted(e.target.checked)}
-                                    className="h-5 w-5 rounded-md accent-[#1f4e9c]"
+                                    className="h-5 w-5 rounded-md accent-[#1f4fd8]"
                                 />
                             </div>
                             <div className="ml-3 text-sm">
                                 <label htmlFor="terms" className="text-[var(--ink-2)]">
-                                    En cliquant sur Suivant, vous acceptez nos <a href="/privacy-policy" className="font-semibold text-[#1f4e9c]">conditions d'utilisation</a> et confirmez que vous avez plus de 18 ans.
+                                    En cliquant sur Suivant, vous acceptez nos <a href="/privacy-policy" className="font-semibold text-[#1f4fd8]">conditions d'utilisation</a> et confirmez que vous avez plus de 18 ans.
                                 </label>
                             </div>
                         </div>
@@ -480,7 +480,7 @@ export default function RegisterForm() {
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="soft-press mt-2 h-[52px] w-full rounded-2xl bg-[#1f4e9c] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] hover:bg-[#173f80] disabled:opacity-60"
+                    className="soft-press mt-2 h-[52px] w-full rounded-2xl bg-[#1f4fd8] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] hover:bg-[#24407e] disabled:opacity-60"
                 >
                     {isLoading ? 'Traitement...' : step === 3 ? "S'inscrire" : 'Suivant'}
                 </button>

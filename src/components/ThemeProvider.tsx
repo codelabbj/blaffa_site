@@ -46,9 +46,9 @@ const themes: Record<ThemeMode, Theme> = {
   light: {
     mode: 'light',
     colors: {
-      primary: '#1f4e9c',
+      primary: '#1f4fd8',
       secondary: '#0ea5e9',
-      s_text: 'text-[#1f4e9c]',
+      s_text: 'text-[#1f4fd8]',
       d_text: 'text-slate-900',
       s_background: 'bg-white',
       sl_background: 'bg-[#eef1f7]',
@@ -235,27 +235,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Initialize theme on mount
   useEffect(() => {
-    // Check for saved theme preference or system preference
-    const savedTheme = typeof window !== 'undefined' ? localStorage.getItem('theme') : null;
-    const prefersDark = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    const initialTheme: ThemeMode = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : (prefersDark ? 'dark' : 'light');
-    setThemeMode(initialTheme);
-    applyTheme(initialTheme);
+    // Les maquettes sont uniquement en clair : on ignore le mode sombre du téléphone.
+    localStorage.setItem('theme', 'light');
+    document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = 'light';
+    setThemeMode('light');
+    applyTheme('light');
     setMounted(true);
-    
-    // Listen for system theme changes
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e: MediaQueryListEvent) => {
-      if (!localStorage.getItem('theme')) { // Only auto-update if user hasn't set a preference
-        const newTheme = e.matches ? 'dark' : 'light';
-        setThemeMode(newTheme);
-        applyTheme(newTheme);
-      }
-    };
-    
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
   // Don't render theme-dependent content until we know the theme

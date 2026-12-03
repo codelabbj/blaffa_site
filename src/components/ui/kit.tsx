@@ -157,7 +157,7 @@ export function Card({ children, className, ...rest }: React.HTMLAttributes<HTML
 
 type BtnVariant = 'primary' | 'soft' | 'ghost' | 'danger' | 'dangerSoft' | 'outline';
 const btnVariant: Record<BtnVariant, string> = {
-  primary: 'bg-[#1f4e9c] text-white shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] hover:bg-[#173f80]',
+  primary: 'bg-[#1f4fd8] text-white shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] hover:bg-[#24407e]',
   soft: 'bg-[var(--info-tint)] text-[var(--info)]',
   ghost: 'bg-transparent text-[var(--ink-2)] hover:bg-[var(--soft-muted)]',
   danger: 'bg-[var(--bad)] text-white',
@@ -357,7 +357,7 @@ export function FlowProgress({ step, total, label }: { step: number; total: numb
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-[var(--soft-muted)]">
         <div
-          className="h-full rounded-full bg-[#1f4e9c] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="h-full rounded-full bg-[#1f4fd8] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -400,14 +400,14 @@ export function ChoiceTile({ selected, onClick, image, label, index = 0 }: { sel
       onClick={onClick}
       className={cn(
         'soft-press relative flex flex-col items-center gap-3 rounded-[22px] border bg-[var(--soft-surface)] px-3 pb-4 pt-5 shadow-[var(--soft-shadow)] animate-soft-rise transition-colors',
-        selected ? 'border-[#1f4e9c] ring-2 ring-[#1f4e9c]/15' : 'border-[var(--soft-line)]',
+        selected ? 'border-[#1f4fd8] ring-2 ring-[#1f4fd8]/15' : 'border-[var(--soft-line)]',
       )}
       style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}
     >
       <LogoBox src={image} alt={label} size={64} />
       <span className="line-clamp-1 text-[14px] font-semibold text-[var(--ink)]">{label}</span>
       {selected && (
-        <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#1f4e9c] text-white animate-soft-pop">
+        <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-[#1f4fd8] text-white animate-soft-pop">
           <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={3.5}><path d="M5 12l5 5L20 7" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </span>
       )}
@@ -477,7 +477,7 @@ export function AddButton({ children, onClick }: { children: React.ReactNode; on
     <button
       type="button"
       onClick={onClick}
-      className="soft-press flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-[#1f4e9c]/35 bg-[var(--info-tint)] text-[15px] font-semibold text-[var(--info)]"
+      className="soft-press flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-[#1f4fd8]/35 bg-[var(--info-tint)] text-[15px] font-semibold text-[var(--info)]"
     >
       <span className="text-lg leading-none">+</span>
       {children}
@@ -497,7 +497,7 @@ export const TextField = React.forwardRef<HTMLInputElement, React.InputHTMLAttri
         'h-[54px] w-full rounded-2xl border bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)]',
         invalid
           ? 'border-[var(--bad)] focus:ring-4 focus:ring-[var(--bad-tint)]'
-          : 'border-[var(--soft-line)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10',
+          : 'border-[var(--soft-line)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10',
         className,
       )}
       {...props}
@@ -610,7 +610,7 @@ export function AmountField({
               onClick={() => onPreset?.(p)}
               className={cn(
                 'soft-press rounded-xl border py-2 text-[13px] font-semibold tabular-nums transition-colors',
-                String(p) === value ? 'border-transparent bg-[#1f4e9c] text-white' : 'border-[var(--soft-line)] bg-[var(--soft-surface)] text-[var(--ink-2)]',
+                String(p) === value ? 'border-transparent bg-[#1f4fd8] text-white' : 'border-[var(--soft-line)] bg-[var(--soft-surface)] text-[var(--ink-2)]',
               )}
             >
               {p >= 1000 ? `${p / 1000}k` : p}

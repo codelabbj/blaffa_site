@@ -284,7 +284,7 @@ export default function LoginForm() {
                                     value={forgotEmail}
                                     onChange={(e) => setForgotEmail(e.target.value)}
                                     placeholder="vous@exemple.com"
-                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                    className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                     required
                                 />
                             </div>
@@ -292,7 +292,7 @@ export default function LoginForm() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press disabled:opacity-70"
+                                className="w-full h-[52px] bg-[#1f4fd8] hover:bg-[#24407e] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] soft-press disabled:opacity-70"
                             >
                                 Envoyer le code OTP
                             </button>
@@ -325,7 +325,7 @@ export default function LoginForm() {
                                             value={digit}
                                             onChange={(e) => handleOtpChange(index, e.target.value)}
                                             onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                                            className="h-14 w-14 rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] text-center text-2xl font-bold text-[var(--ink)] outline-none transition focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                            className="h-14 w-14 rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] text-center text-2xl font-bold text-[var(--ink)] outline-none transition focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                         />
                                     ))}
                                 </div>
@@ -334,7 +334,7 @@ export default function LoginForm() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press disabled:opacity-70"
+                                className="w-full h-[52px] bg-[#1f4fd8] hover:bg-[#24407e] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] soft-press disabled:opacity-70"
                             >
                                 Vérifier le code
                             </button>
@@ -365,7 +365,7 @@ export default function LoginForm() {
                                             value={newPassword}
                                             onChange={(e) => setNewPassword(e.target.value)}
                                             placeholder="ex: Tim00225@"
-                                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                             required
                                         />
                                         <button
@@ -386,7 +386,7 @@ export default function LoginForm() {
                                             value={confirmNewPassword}
                                             onChange={(e) => setConfirmNewPassword(e.target.value)}
                                             placeholder="ex: Tim00225@"
-                                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                                             required
                                         />
                                         <button
@@ -403,7 +403,7 @@ export default function LoginForm() {
                             <button
                                 type="submit"
                                 disabled={isLoading}
-                                className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press disabled:opacity-70"
+                                className="w-full h-[52px] bg-[#1f4fd8] hover:bg-[#24407e] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] soft-press disabled:opacity-70"
                             >
                                 Mettre à jour le mot de passe
                             </button>
@@ -426,7 +426,7 @@ export default function LoginForm() {
                             <button
                                 type="button"
                                 onClick={() => handleBackToLogin(true)}
-                                className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press"
+                                className="w-full h-[52px] bg-[#1f4fd8] hover:bg-[#24407e] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] soft-press"
                             >
                                 Retour à la connexion
                             </button>
@@ -463,7 +463,7 @@ export default function LoginForm() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="vous@exemple.com"
-                        className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                        className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                         required
                     />
                 </div>
@@ -477,7 +477,7 @@ export default function LoginForm() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="Votre mot de passe"
-                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4e9c] focus:ring-4 focus:ring-[#1f4e9c]/10"
+                            className="h-[54px] w-full rounded-2xl border border-[var(--soft-line)] bg-[var(--soft-surface)] px-4 text-[16px] text-[var(--ink)] outline-none transition placeholder:text-[var(--ink-3)] focus:border-[#1f4fd8] focus:ring-4 focus:ring-[#1f4fd8]/10"
                             required
                         />
                         <button
@@ -497,7 +497,7 @@ export default function LoginForm() {
                             type="checkbox"
                             checked={rememberMe}
                             onChange={(e) => setRememberMe(e.target.checked)}
-                            className="h-5 w-5 cursor-pointer rounded-md accent-[#1f4e9c]"
+                            className="h-5 w-5 cursor-pointer rounded-md accent-[#1f4fd8]"
                         />
                         <span className="text-[14px] font-medium text-[var(--ink-2)]">Se souvenir de moi</span>
                     </label>
@@ -515,7 +515,7 @@ export default function LoginForm() {
                 <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full h-[52px] bg-[#1f4e9c] hover:bg-[#173f80] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] soft-press disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full h-[52px] bg-[#1f4fd8] hover:bg-[#24407e] text-white text-[15px] font-semibold rounded-2xl shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] soft-press disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                     {isLoading ? 'Connexion...' : 'Connexion'}
                 </button>

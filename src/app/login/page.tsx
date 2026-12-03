@@ -37,7 +37,7 @@ export default function LoginPage() {
     return (
         <div className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--soft-bg)] px-6 pt-[env(safe-area-inset-top)] text-[var(--ink)]">
             {/* Formes décoratives douces, couleurs pleines */}
-            <div className="pointer-events-none absolute -right-20 -top-16 h-56 w-56 rounded-full bg-[#1f4e9c]/[0.06] animate-soft-float" />
+            <div className="pointer-events-none absolute -right-20 -top-16 h-56 w-56 rounded-full bg-[#1f4fd8]/[0.06] animate-soft-float" />
             <div className="pointer-events-none absolute -left-16 top-40 h-32 w-32 rounded-full bg-[#f07a6a]/[0.07] animate-soft-float [animation-delay:1.4s]" />
 
             <div className="relative z-10 mx-auto w-full max-w-md pb-10 pt-10">
@@ -45,7 +45,7 @@ export default function LoginPage() {
                     <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-[var(--soft-shadow)]">
                         <Image src="/logo.jpg" alt="Blaffa" width={40} height={40} className="object-contain" />
                     </div>
-                    <span className="text-[22px] font-bold tracking-tight text-[#1f4e9c] dark:text-[#9bbaf3]">Blaffa</span>
+                    <span className="text-[22px] font-bold tracking-tight text-[#1f4fd8] dark:text-[#9bbaf3]">Blaffa</span>
                 </div>
                 <div className="animate-soft-rise [animation-delay:80ms]">
                     <LoginForm />

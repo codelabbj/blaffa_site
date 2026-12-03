@@ -7,7 +7,8 @@ import axios from 'axios'
 import api from '@/lib/axios';
 import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
 import { subscribeRealtimeEvents } from '@/lib/realtime-events';
-import { Card, EmptyState, PageHeader, PrimaryButton, Screen, TransactionRow, TransactionRowSkeleton } from '@/components/ui/kit';
+import { Card, EmptyState, PageHeader, PrimaryButton, Screen, TransactionRowSkeleton } from '@/components/ui/kit';
+import ActivityCard from '@/components/blaffa/ActivityCard';
 
 type Transaction = {
   id: string;
@@ -276,7 +277,7 @@ export default function AllTransactionsPage() {
                 type="button"
                 onClick={() => { setTempStatus(st.value); setActiveStatus(st.value); }}
                 className={`soft-press shrink-0 rounded-full border px-4 py-1.5 text-[13px] font-medium transition-colors ${on
-                  ? 'border-transparent bg-[#1f4e9c] text-white'
+                  ? 'border-transparent bg-[#1f4fd8] text-white'
                   : 'border-[var(--soft-line)] bg-[var(--soft-surface)] text-[var(--ink-2)]'}`}
               >
                 {st.label}
@@ -305,15 +306,13 @@ export default function AllTransactionsPage() {
             groups.map((g) => (
               <section key={g.key}>
                 <p className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wide text-[var(--ink-3)]">{g.label}</p>
-                <Card className="overflow-hidden">
-                  <div className="divide-y divide-[var(--soft-line)]">
+                <div className="flex flex-col gap-2.5">
                     {g.items.map(({ tx, index }) => (
                       <div key={tx.id} ref={index === transactions.length - 1 ? lastTransactionElement : null}>
-                        <TransactionRow tx={tx as any} index={index % 10} onClick={() => router.push(`/transaction/detail?id=${tx.id}`)} />
+                        <ActivityCard tx={tx as any} onClick={() => router.push(`/transaction/detail?id=${tx.id}`)} />
                       </div>
                     ))}
                   </div>
-                </Card>
               </section>
             ))
           )}

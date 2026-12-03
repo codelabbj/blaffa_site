@@ -146,24 +146,24 @@
    petites animations (aucun dégradé). Aligné blaffa-mobile.
    ============================================================ */
 :root {
-  --soft-brand: #1f4e9c;
-  --soft-brand-strong: #173f80;
-  --soft-brand-tint: #eaf0fb;
+  --soft-brand: #1f4fd8;
+  --soft-brand-strong: #24407e;
+  --soft-brand-tint: #eaeffd;
   --soft-accent: #f07a6a;
   --soft-accent-tint: #fdeeeb;
-  --soft-bg: #f6f7fb;
+  --soft-bg: #f5f7fc;
   --soft-surface: #ffffff;
-  --soft-line: #eceef4;
+  --soft-line: #dde7fb;
   --soft-shadow: 0 1px 2px rgba(23, 35, 70, 0.04), 0 6px 18px -6px rgba(23, 35, 70, 0.08);
   --soft-shadow-lift: 0 2px 4px rgba(23, 35, 70, 0.05), 0 12px 28px -8px rgba(23, 35, 70, 0.14);
-  --ink: #0f1a2e;
-  --ink-2: #4b5568;
-  --ink-3: #8a93a6;
-  --soft-muted: #f1f3f8;
-  --ok: #138a52; --ok-tint: #e7f6ee;
-  --warn: #b26a00; --warn-tint: #fdf3e1;
-  --bad: #c8382b; --bad-tint: #fdecea;
-  --info: #1f4e9c; --info-tint: #eaf0fb;
+  --ink: #0e1729;
+  --ink-2: #3c4a63;
+  --ink-3: #6d7a91;
+  --soft-muted: #eff4fe;
+  --ok: #12a150; --ok-tint: #e9f8ef;
+  --warn: #e08a16; --warn-tint: #fdf3e3;
+  --bad: #e0393e; --bad-tint: #fdecec;
+  --info: #1f4fd8; --info-tint: #eaeffd;
   --violet: #6b4fd1; --violet-tint: #efebfd;
   --soft-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -263,8 +263,8 @@
 }
 
 @keyframes softBreathe {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(31, 78, 156, 0.28); }
-  50% { box-shadow: 0 0 0 10px rgba(31, 78, 156, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(31,79,216, 0.28); }
+  50% { box-shadow: 0 0 0 10px rgba(31,79,216, 0); }
 }
 
 @keyframes softWiggle {
@@ -283,6 +283,6 @@
 }
 
 :root {
-  --toastify-color-progress-light: #1f4e9c;
+  --toastify-color-progress-light: #1f4fd8;
   --toastify-color-progress-dark: #7ea6ee;
 }

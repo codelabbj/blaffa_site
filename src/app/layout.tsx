@@ -48,6 +48,8 @@ import { I18nextProvider } from 'react-i18next';
 import { initializeI18n } from '../../i18n';
 import { cn } from '@/lib/utils';
 import "./globals.css";
+import "./maquettes.css";
+import "./blaffa.css";
 
 // Initialize i18n
 const i18n = initializeI18n();

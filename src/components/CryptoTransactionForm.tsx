@@ -434,7 +434,7 @@ export default function CryptoTransactionForm({
           )}
           <button
             onClick={handleHashSubmit}
-            className="soft-press h-[52px] w-full rounded-2xl bg-[#1f4e9c] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] hover:bg-[#173f80] disabled:opacity-50"
+            className="soft-press h-[52px] w-full rounded-2xl bg-[#1f4fd8] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] hover:bg-[#24407e] disabled:opacity-50"
             disabled={loading || !hash}
           >
             {loading ? t('Traitement...') : 'Valider'}
@@ -501,7 +501,7 @@ export default function CryptoTransactionForm({
           )}
           <button
             onClick={submitBuy}
-            className="soft-press h-[52px] w-full rounded-2xl bg-[#1f4e9c] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] hover:bg-[#173f80] disabled:opacity-50"
+            className="soft-press h-[52px] w-full rounded-2xl bg-[#1f4fd8] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] hover:bg-[#24407e] disabled:opacity-50"
             disabled={loading}
           >
             {loading ? t('Traitement...') : 'Confirmer l\'achat'}
@@ -542,7 +542,7 @@ export default function CryptoTransactionForm({
           </div>
           {transactionType === 'buy' ? (
             <div className="space-y-4 mb-6">
-              <div className={`p-4 rounded-2xl border bg-[var(--soft-surface)] border-[#1f4e9c]`}>
+              <div className={`p-4 rounded-2xl border bg-[var(--soft-surface)] border-[#1f4fd8]`}>
                 <label className={`block mb-2 text-sm text-[var(--ink)]`}>Adresse du portefeuille ({selectedCryptoNetwork.name})</label>
                 <input
                   type="text"
@@ -590,7 +590,7 @@ export default function CryptoTransactionForm({
                 }}
                 className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all 
                   ${selectedPaymentNetwork?.id === net.id
-                    ? 'border-[#1f4e9c] bg-[var(--info-tint)]'
+                    ? 'border-[#1f4fd8] bg-[var(--info-tint)]'
                     : 'border-[var(--soft-line)] hover:bg-[var(--soft-muted)]'} 
                   bg-[var(--soft-surface)]`}
               >
@@ -630,7 +630,7 @@ export default function CryptoTransactionForm({
                     onClick={() => setSelectedPhone(phone)}
                     className={`flex items-center justify-between bg-[var(--soft-surface)] border rounded-2xl px-4 py-4 cursor-pointer transition-all
                       ${selectedPhone?.id === phone.id
-                        ? 'border-[#1f4e9c] bg-[var(--info-tint)]'
+                        ? 'border-[#1f4fd8] bg-[var(--info-tint)]'
                         : 'border-[var(--soft-line)] hover:border-transparent'
                       }`}
                   >
@@ -685,7 +685,7 @@ export default function CryptoTransactionForm({
                     </button>
                     <button
                       onClick={handleAddPhone}
-                      className="soft-press flex-1 rounded-2xl bg-[#1f4e9c] py-3 font-semibold text-white"
+                      className="soft-press flex-1 rounded-2xl bg-[#1f4fd8] py-3 font-semibold text-white"
                     >
                       Enregistrer
                     </button>
@@ -694,7 +694,7 @@ export default function CryptoTransactionForm({
               ) : (
                 <button
                   onClick={() => setShowAddPhone(true)}
-                  className="soft-press flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-[#1f4e9c]/35 bg-[var(--info-tint)] text-[15px] font-semibold text-[var(--info)]"
+                  className="soft-press flex h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-[1.5px] border-dashed border-[#1f4fd8]/35 bg-[var(--info-tint)] text-[15px] font-semibold text-[var(--info)]"
                 >
                   <Plus size={24} strokeWidth={2.5} />
                   Ajouter un numéro
@@ -755,7 +755,7 @@ export default function CryptoTransactionForm({
       {internalStep !== 'payment_network' && (
         <button
           onClick={handleContinue}
-          className={`soft-press mt-6 h-[52px] w-full rounded-2xl bg-[#1f4e9c] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,78,156,0.55)] ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
+          className={`soft-press mt-6 h-[52px] w-full rounded-2xl bg-[#1f4fd8] text-[15px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(31,79,216,0.55)] ${loading ? 'opacity-70 cursor-not-allowed' : ''}`}
           disabled={loading}
         >
           {loading ? t('Traitement...') : (internalStep === 'amounts' ? 'Confirmer' : 'Continuer')}

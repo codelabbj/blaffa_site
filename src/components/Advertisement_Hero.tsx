@@ -12,12 +12,8 @@ interface Slide {
   enable: boolean;
 }
 
-interface Ad {
-  enable: boolean;
-}
-
 function filterEnabledSlides(items: Slide[]): Slide[] {
-  return items.filter((ad: Ad) => ad.enable);
+  return items.filter((ad) => ad.enable && ad.image);
 }
 
 function preloadImages(urls: string[]): Promise<void> {

@@ -144,7 +144,7 @@ const CreateCouponPage = () => {
                                     >
                                         <span className={`font-medium text-[var(--ink)]`}>{type.label}</span>
                                         {couponType === type.id && (
-                                            <CheckCircle2 size={24} className="text-[#1f4e9c]" />
+                                            <CheckCircle2 size={24} className="text-[#1f4fd8]" />
                                         )}
                                     </div>
                                 ))}
@@ -195,7 +195,7 @@ const CreateCouponPage = () => {
                                             </span>
                                         </div>
                                         {selectedPlatformId === platform.id ? (
-                                            <CheckCircle2 size={24} className="text-[#1f4e9c]" />
+                                            <CheckCircle2 size={24} className="text-[#1f4fd8]" />
                                         ) : (
                                             <Circle size={24} className="text-gray-300" />
                                         )}
@@ -226,7 +226,7 @@ const CreateCouponPage = () => {
                     <button
                         onClick={handleSubmit}
                         disabled={loading || !selectedPlatformId || !cote}
-                        className={`w-full h-18 bg-[#1f4e9c] active:bg-[#173f80] text-white font-bold text-xl rounded-2xl shadow-xl transition-all active:scale-[0.98] disabled:opacity-50 py-5 flex items-center justify-center`}
+                        className={`w-full h-18 bg-[#1f4fd8] active:bg-[#24407e] text-white font-bold text-xl rounded-2xl shadow-xl transition-all active:scale-[0.98] disabled:opacity-50 py-5 flex items-center justify-center`}
                     >
                         {loading ? (
                             <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
