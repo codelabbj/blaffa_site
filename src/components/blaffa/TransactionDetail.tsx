@@ -17,7 +17,7 @@ export interface Tx {
   id: string; amount: number; reference: string; type_trans: string; status: string; created_at: string;
   seconds_left?: number | null; phone_number?: string; user_app_id?: string | null; withdriwal_code?: string | null;
   error_message?: string | null; ussd_code?: string | null; transaction_link?: string | null; payment_phone?: string | null; api?: string | null;
-  app?: AppLike | null; network?: (NetLike & { tape_code?: string | null; ussd_code?: string | null; payment_by_ussd_code?: boolean }) | null;
+  app?: AppLike | null; network?: (NetLike & { tape_code?: string | null; ussd_code?: string | null; payment_by_ussd_code?: boolean; payment_by_link?: boolean }) | null;
   total_crypto?: string | number; wallet_link?: string | null; hash?: string | null;
   crypto?: { name: string; symbol: string; logo?: string } | null;
 }
