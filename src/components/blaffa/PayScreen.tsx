@@ -10,6 +10,8 @@ type Props = { tx: Tx; left: number | null; busy: boolean; error: string; onBack
 
 export const payUssd = (tx: Tx) => tx.ussd_code || '';
 export const isWavePay = (tx: Tx) => netKey(tx.network) === 'wave' && !!tx.payment_phone;
+/** Dépôt traité par SUPER PRO : notre téléphone envoie la demande, le client confirme sur le sien. */
+export const isSuperPro = (tx: Tx) => tx.api === 'superpro';
 
 function Countdown({ text, left, cls }: { text: string; left: number | null; cls: string }) {
   if (left === null) return null;
@@ -25,6 +27,7 @@ const dial = (code: string) => { window.location.href = `tel:${code.replace(/#/g
 export default function PayScreen(props: Props) {
   const { tx } = props;
   const key = netKey(tx.network);
+  if (isSuperPro(tx)) return <PushPay {...props} />;
   if (isWavePay(tx)) return <WavePay {...props} />;
   if (key === 'orange' || tx.transaction_link) {
     if (key === 'orange' && !tx.transaction_link && payUssd(tx)) return <UssdPay {...props} />;
@@ -79,8 +82,11 @@ function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
   const mtn = netKey(tx.network) === 'mtn';
   // Comme l'ancien code : un code à composer seulement si payment_by_ussd_code est coché sur le réseau.
   // tape_code = phrase d'instruction.
-  const code = tx.network?.payment_by_ussd_code ? (tx.ussd_code || tx.network?.ussd_code || '').trim() : '';
-  const note = (tx.network?.tape_code || '').trim();
+  const sp = isSuperPro(tx);
+  // SUPER PRO : seulement le code renvoyé pour CETTE transaction (jamais le code du réseau).
+  const code = sp ? (tx.ussd_code || '').trim()
+    : tx.network?.payment_by_ussd_code ? (tx.ussd_code || tx.network?.ussd_code || '').trim() : '';
+  const note = sp ? '' : (tx.network?.tape_code || '').trim();
   return (
     <Mx n="11" fit>
       <div className="mtnwrap">
@@ -89,14 +95,16 @@ function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
         <div className="mhero">
           <div className="mlogo" style={img ? IMG_BOX : mtn ? undefined : { background: st.bg, color: '#fff', boxShadow: 'none' }}>{img || st.text}</div>
           <h2>Confirmez sur votre téléphone</h2>
-          <p>Une demande de paiement vient d&apos;être envoyée au<br /><b>{spacedPhone(tx.phone_number, tx.network?.indication)}</b></p>
+          {sp
+            ? <p>Une demande de paiement arrive dans quelques instants sur le<br /><b>{spacedPhone(tx.phone_number, tx.network?.indication)}</b></p>
+            : <p>Une demande de paiement vient d&apos;être envoyée au<br /><b>{spacedPhone(tx.phone_number, tx.network?.indication)}</b></p>}
         </div>
         {code && (
           <>
             <div className="ussd">
               <div className="l">COMPOSEZ CE CODE</div>
               <div className="c" style={code.length > 9 ? { fontSize: 24, wordBreak: 'break-all' } : undefined}>{code}</div>
-              {mtn && <div className="then">puis tapez <span className="k">1</span> pour confirmer</div>}
+              {mtn && !sp && <div className="then">puis tapez <span className="k">1</span> pour confirmer</div>}
             </div>
             <Press className="call" onClick={() => dial(code)}>{`📞 Composer ${code} maintenant`}</Press>
           </>

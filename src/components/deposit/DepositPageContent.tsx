@@ -24,7 +24,7 @@ interface Platform {
 interface DepositTx {
   id: string; amount: number; type_trans: string; status: string; reference: string; created_at: string;
   seconds_left?: number | null; phone_number?: string; user_app_id?: string; network?: FlowNetwork; app?: Platform;
-  ussd_code?: string | null; transaction_link?: string | null; payment_phone?: string | null;
+  ussd_code?: string | null; transaction_link?: string | null; payment_phone?: string | null; api?: string | null;
 }
 type Step = 'platform' | 'betId' | 'network' | 'phone' | 'addPhone' | 'amount' | 'confirm' | 'initiated';
 
@@ -176,7 +176,8 @@ export default function Deposits() {
       const { data: fin } = await api.post<DepositTx>('/blaffa/finalize-transaction-user', { reference: data.reference });
       const ready = { ...data, ...(fin || {}) };
       const wave = netKey(ready.network || network) === 'wave' && !!ready.payment_phone;
-      if (ready.ussd_code && !ready.transaction_link && !wave) {
+      // SUPER PRO : notre téléphone lance une demande de paiement ; le client la valide (écran « Confirmez »).
+      if (ready.ussd_code && !ready.transaction_link && !wave && ready.api !== 'superpro') {
         // Retour à l'accueil d'abord, puis ouverture du composeur une fois la page affichée.
         const code = ready.ussd_code;
         router.replace('/dashboard');
