@@ -177,9 +177,9 @@ export default function Deposits() {
       const ready = { ...data, ...(fin || {}) };
       const wave = netKey(ready.network || network) === 'wave' && !!ready.payment_phone;
       if (ready.ussd_code && !ready.transaction_link && !wave) {
-        // Retour à l'accueil d'abord, puis ouverture du composeur une fois la page affichée.
+        // Détail de la transaction d'abord, puis ouverture du composeur une fois la page affichée.
         const code = ready.ussd_code;
-        router.replace('/dashboard');
+        router.replace(`/transaction/detail?id=${ready.id || data.id}`);
         setTimeout(() => dialUssd(code), 700);
         return;
       }
