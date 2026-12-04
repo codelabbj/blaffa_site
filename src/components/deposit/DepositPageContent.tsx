@@ -176,7 +176,13 @@ export default function Deposits() {
       const { data: fin } = await api.post<DepositTx>('/blaffa/finalize-transaction-user', { reference: data.reference });
       const ready = { ...data, ...(fin || {}) };
       const wave = netKey(ready.network || network) === 'wave' && !!ready.payment_phone;
-      if (ready.ussd_code && !ready.transaction_link && !wave) dialUssd(ready.ussd_code);
+      if (ready.ussd_code && !ready.transaction_link && !wave) {
+        // Retour à l'accueil d'abord, puis ouverture du composeur une fois la page affichée.
+        const code = ready.ussd_code;
+        router.replace('/dashboard');
+        setTimeout(() => dialUssd(code), 700);
+        return;
+      }
       router.push(`/transaction/detail?id=${ready.id || data.id}&pay=1`);
     } catch (e) {
       setError(apiErrorText(e));
