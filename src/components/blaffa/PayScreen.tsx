@@ -6,7 +6,7 @@ import { MHd, Mx, Press, appLabel, copyText, logoImg, mmss, netKey, netLabel, ne
 const IMG_BOX: React.CSSProperties = { background: '#fff', padding: 0, overflow: 'hidden', boxShadow: 'none' };
 import type { Tx } from './TransactionDetail';
 
-type Props = { tx: Tx; left: number | null; busy: boolean; error: string; onBack: () => void; onCancel: () => void };
+type Props = { tx: Tx; left: number | null; busy: boolean; error: string; onBack: () => void; onCancel: () => void; onPaid: () => void };
 
 export const payUssd = (tx: Tx) => tx.ussd_code || '';
 export const isWavePay = (tx: Tx) => netKey(tx.network) === 'wave' && !!tx.payment_phone;
@@ -21,11 +21,21 @@ const amountX = (tx: Tx) => `${spaced(tx.amount)} XOF`;
 
 const dial = (code: string) => { window.location.href = `tel:${code.replace(/#/g, '%23')}`; };
 
+const PAID_STYLE: React.CSSProperties = {
+  display: 'block', textAlign: 'center', margin: '14px 0 0', padding: '15px 12px', borderRadius: 16,
+  background: 'linear-gradient(135deg,#16a34a,#15803d)', color: '#fff', fontWeight: 800, fontSize: 16,
+  boxShadow: '0 8px 18px rgba(22,163,74,.28)', cursor: 'pointer',
+};
+/** « J'ai payé » : quitte l'écran de paiement et affiche le détail de la transaction. */
+const Paid = ({ onPaid }: { onPaid: () => void }) => <Press style={PAID_STYLE} onClick={onPaid}>✓ J&apos;ai payé</Press>;
+
 /** Choisit l'écran de paiement selon le réseau (Wave, MTN, Orange, Moov). */
 export default function PayScreen(props: Props) {
   const { tx } = props;
   const key = netKey(tx.network);
   if (isWavePay(tx)) return <WavePay {...props} />;
+  // SUPER PRO (site web) : pas de lien Orange, le client confirme la demande sur son téléphone.
+  if (key === 'orange' && tx.api === 'superpro' && !tx.transaction_link) return payUssd(tx) ? <UssdPay {...props} /> : <PushPay {...props} />;
   if (key === 'orange' || tx.transaction_link) {
     if (key === 'orange' && !tx.transaction_link && payUssd(tx)) return <UssdPay {...props} />;
     return <LinkPay {...props} />;
@@ -35,7 +45,7 @@ export default function PayScreen(props: Props) {
 }
 
 /* ---------------------------- Wave (maquette 10) -------------------------- */
-function WavePay({ tx, left, busy, error, onBack, onCancel }: Props) {
+function WavePay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
   const [copied, setCopied] = useState(false);
   const payer = spacedPhone(tx.phone_number, tx.network?.indication);
   const target = spacedPhone(tx.payment_phone, tx.network?.indication);
@@ -65,6 +75,7 @@ function WavePay({ tx, left, busy, error, onBack, onCancel }: Props) {
         <div className="wx">Depuis un <b>autre numéro</b>, votre dépôt <b>ne sera pas reconnu</b> et <b>vous ne recevrez pas votre argent</b>.</div>
       </div>
       {error && <div className="err0">{error}</div>}
+      <Paid onPaid={onPaid} />
       <div className="btns">
         <Press className="bt annul" off={busy} onClick={onCancel}>Annuler la demande</Press>
       </div>
@@ -73,7 +84,7 @@ function WavePay({ tx, left, busy, error, onBack, onCancel }: Props) {
 }
 
 /* ------------- MTN : confirmation sur le téléphone (maquette 11) ----------- */
-function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
+function PushPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const mtn = netKey(tx.network) === 'mtn';
@@ -107,6 +118,7 @@ function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
         </div>
         <div className="mnote">{note || <>Votre dépôt est validé <b>dès que vous confirmez</b> avec votre code secret.</>}</div>
         {error && <div className="err0">{error}</div>}
+        <Paid onPaid={onPaid} />
         <Press className="mcancel" off={busy} onClick={onCancel}>Annuler la demande</Press>
       </div>
     </Mx>
@@ -114,7 +126,7 @@ function PushPay({ tx, left, busy, error, onBack, onCancel }: Props) {
 }
 
 /* ------------------ Orange : Max it, ou lien (maquette 12) ----------------- */
-function LinkPay({ tx, left, busy, error, onBack, onCancel }: Props) {
+function LinkPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const orange = netKey(tx.network) === 'orange';
@@ -148,6 +160,7 @@ function LinkPay({ tx, left, busy, error, onBack, onCancel }: Props) {
           <div className="orw"><span className="l">Crédité sur</span><span className="v">{credited(tx)}</span></div>
         </div>
         {error && <div className="err0">{error}</div>}
+        <Paid onPaid={onPaid} />
         <Press className="ocancel" off={busy} onClick={onCancel}>Annuler la demande</Press>
       </div>
     </Mx>
@@ -158,7 +171,7 @@ function LinkPay({ tx, left, busy, error, onBack, onCancel }: Props) {
 const CALL_BG: Record<string, React.CSSProperties> = {
   orange: { background: 'linear-gradient(135deg,#ff9a3d,#ef6f00)', boxShadow: '0 8px 18px rgba(239,111,0,.3)' },
 };
-function UssdPay({ tx, left, busy, error, onBack, onCancel }: Props) {
+function UssdPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const key = netKey(tx.network);
@@ -194,6 +207,7 @@ function UssdPay({ tx, left, busy, error, onBack, onCancel }: Props) {
           <div className="x">Depuis un <b>autre numéro</b>, votre dépôt <b>ne sera pas reconnu</b>.</div>
         </div>
         {error && <div className="err0">{error}</div>}
+        <Paid onPaid={onPaid} />
         <Press className="vcancel" off={busy} onClick={onCancel}>Annuler la demande</Press>
       </div>
     </Mx>

@@ -16,7 +16,7 @@ import ChatSheet from './ChatSheet';
 export interface Tx {
   id: string; amount: number; reference: string; type_trans: string; status: string; created_at: string;
   seconds_left?: number | null; phone_number?: string; user_app_id?: string | null; withdriwal_code?: string | null;
-  error_message?: string | null; ussd_code?: string | null; transaction_link?: string | null; payment_phone?: string | null;
+  error_message?: string | null; ussd_code?: string | null; transaction_link?: string | null; payment_phone?: string | null; api?: string | null;
   app?: AppLike | null; network?: (NetLike & { tape_code?: string | null; ussd_code?: string | null; payment_by_ussd_code?: boolean }) | null;
   total_crypto?: string | number; wallet_link?: string | null; hash?: string | null;
   crypto?: { name: string; symbol: string; logo?: string } | null;
@@ -166,7 +166,7 @@ function Content() {
   // Écran de paiement (dépôt en attente uniquement)
   if (paying && isDeposit && state === 'pending') {
     if (!full) return <BxScreen><BxHeader title="Payer votre dépôt" onBack={() => setPaying(false)} /><div className="px-4 pt-6"><div className="h-80 rounded-[18px] skeleton-shimmer" /></div></BxScreen>;
-    return <PayScreen tx={tx} left={left} busy={busy} error={error} onBack={() => setPaying(false)} onCancel={cancel} />;
+    return <PayScreen tx={tx} left={left} busy={busy} error={error} onBack={() => setPaying(false)} onCancel={cancel} onPaid={() => setPaying(false)} />;
   }
 
   const cls = state === 'ok' ? 'ok' : state === 'pending' ? 'att' : 'err';
