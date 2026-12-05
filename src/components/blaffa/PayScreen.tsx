@@ -6,7 +6,7 @@ import { MHd, Mx, Press, appLabel, copyText, logoImg, mmss, netKey, netLabel, ne
 const IMG_BOX: React.CSSProperties = { background: '#fff', padding: 0, overflow: 'hidden', boxShadow: 'none' };
 import type { Tx } from './TransactionDetail';
 
-type Props = { tx: Tx; left: number | null; busy: boolean; error: string; onBack: () => void; onCancel: () => void; onPaid: () => void };
+type Props = { tx: Tx; left: number | null; busy: boolean; error: string; onBack: () => void; onCancel: () => void; onPaid: () => void; sheet?: boolean };
 
 export const payUssd = (tx: Tx) => tx.ussd_code || '';
 export const isWavePay = (tx: Tx) => netKey(tx.network) === 'wave' && !!tx.payment_phone;
@@ -46,13 +46,13 @@ export default function PayScreen(props: Props) {
 }
 
 /* ---------------------------- Wave (maquette 10) -------------------------- */
-function WavePay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
+function WavePay({ tx, left, busy, error, onBack, onCancel, onPaid, sheet }: Props) {
   const [copied, setCopied] = useState(false);
   const payer = spacedPhone(tx.phone_number, tx.network?.indication);
   const target = spacedPhone(tx.payment_phone, tx.network?.indication);
   return (
-    <Mx n="10" fit>
-      <MHd title="Payer votre dépôt" onBack={onBack} />
+    <Mx n="10" fit={!sheet}>
+      {!sheet && <MHd title="Payer votre dépôt" onBack={onBack} />}
       <Countdown cls="cd" text="Temps restant pour payer" left={left} />
       <div className="pay">
         <div className="q">Envoyez exactement ce montant</div>
@@ -85,7 +85,7 @@ function WavePay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
 }
 
 /* ------------- MTN : confirmation sur le téléphone (maquette 11) ----------- */
-function PushPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
+function PushPay({ tx, left, busy, error, onBack, onCancel, onPaid, sheet }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const mtn = netKey(tx.network) === 'mtn';
@@ -94,9 +94,9 @@ function PushPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
   const code = tx.network?.payment_by_ussd_code ? (tx.ussd_code || tx.network?.ussd_code || '').trim() : '';
   const note = (tx.network?.tape_code || '').trim();
   return (
-    <Mx n="11" fit>
+    <Mx n="11" fit={!sheet}>
       <div className="mtnwrap">
-        <MHd title={`Dépôt ${st.short}`} onBack={onBack} />
+        {!sheet && <MHd title={`Dépôt ${st.short}`} onBack={onBack} />}
         <Countdown cls="cdm" text="Temps pour confirmer" left={left} />
         <div className="mhero">
           <div className="mlogo" style={img ? IMG_BOX : mtn ? undefined : { background: st.bg, color: '#fff', boxShadow: 'none' }}>{img || st.text}</div>
@@ -127,15 +127,15 @@ function PushPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
 }
 
 /* ------------------ Orange : Max it, ou lien (maquette 12) ----------------- */
-function LinkPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
+function LinkPay({ tx, left, busy, error, onBack, onCancel, onPaid, sheet }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const orange = netKey(tx.network) === 'orange';
   const open = orange ? 'Ouvrir Max it' : `Payer avec ${st.short}`;
   return (
-    <Mx n="12" fit>
+    <Mx n="12" fit={!sheet}>
       <div className="owrap">
-        <MHd title={`Dépôt ${st.short}`} onBack={onBack} />
+        {!sheet && <MHd title={`Dépôt ${st.short}`} onBack={onBack} />}
         <Countdown cls="cdm" text="Temps pour confirmer" left={left} />
         <div className="ohero">
           <div className="ologo" style={img ? IMG_BOX : orange ? undefined : { background: st.bg, color: st.fg || '#fff', boxShadow: 'none' }}>{img || st.text}</div>
@@ -172,7 +172,7 @@ function LinkPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
 const CALL_BG: Record<string, React.CSSProperties> = {
   orange: { background: 'linear-gradient(135deg,#ff9a3d,#ef6f00)', boxShadow: '0 8px 18px rgba(239,111,0,.3)' },
 };
-function UssdPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
+function UssdPay({ tx, left, busy, error, onBack, onCancel, onPaid, sheet }: Props) {
   const st = netStyle(tx.network);
   const img = logoImg(tx.network?.image);
   const key = netKey(tx.network);
@@ -181,9 +181,9 @@ function UssdPay({ tx, left, busy, error, onBack, onCancel, onPaid }: Props) {
   const code = payUssd(tx);
   const [copied, setCopied] = useState(false);
   return (
-    <Mx n="13" fit>
+    <Mx n="13" fit={!sheet}>
       <div className="vwrap">
-        <MHd title={`Dépôt ${st.short}`} onBack={onBack} />
+        {!sheet && <MHd title={`Dépôt ${st.short}`} onBack={onBack} />}
         <Countdown cls="cdm" text="Temps pour payer" left={left} />
         <div className="vhero">
           <div className="vlogo" style={img ? IMG_BOX : moov ? undefined : { background: st.bg, color: st.fg || '#fff', boxShadow: 'none' }}>{img || st.text}</div>

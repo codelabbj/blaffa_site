@@ -171,11 +171,22 @@ function Content() {
     );
   }
 
-  // Écran de paiement (dépôt en attente uniquement)
-  if (paying && isDeposit && state === 'pending') {
-    if (!full) return <BxScreen><BxHeader title="Payer votre dépôt" onBack={() => setPaying(false)} /><div className="px-4 pt-6"><div className="h-80 rounded-[18px] skeleton-shimmer" /></div></BxScreen>;
-    return <PayScreen tx={tx} left={left} busy={busy} error={error} onBack={() => setPaying(false)} onCancel={cancel} onPaid={() => setPaying(false)} />;
-  }
+  // Écran de paiement (dépôt en attente) : bottom sheet au-dessus du détail, bouton « Fermer ».
+  const paySheet = paying && isDeposit && state === 'pending' && (
+    <div className="fixed inset-0 z-[55] flex flex-col justify-end bg-black/45 animate-in fade-in duration-200" onClick={() => setPaying(false)}>
+      <div className="paysheet mx-auto flex max-h-[92dvh] w-full max-w-[430px] flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl animate-in slide-in-from-bottom-10 duration-300" onClick={(e) => e.stopPropagation()}>
+        <div className="flex shrink-0 justify-center pb-1 pt-2.5"><div className="h-1.5 w-10 rounded-full bg-[#dfe5f0]" /></div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {full
+            ? <PayScreen sheet tx={tx} left={left} busy={busy} error={error} onBack={() => setPaying(false)} onCancel={cancel} onPaid={() => setPaying(false)} />
+            : <div className="px-4 py-6"><div className="h-80 rounded-[18px] skeleton-shimmer" /></div>}
+        </div>
+        <div className="shrink-0 border-t border-[#eef1f6] px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3">
+          <Press className="block rounded-2xl border border-[#dfe5f0] bg-white py-3.5 text-center text-[15px] font-bold text-[#0f1b3d]" onClick={() => setPaying(false)}>Fermer</Press>
+        </div>
+      </div>
+    </div>
+  );
 
   const cls = state === 'ok' ? 'ok' : state === 'pending' ? 'att' : 'err';
   const Halo = state === 'ok' ? IconCheck : state === 'pending' ? IconClock : IconBang;
@@ -251,7 +262,7 @@ function Content() {
           {state !== 'pending' && <Press className="bt rec" onClick={openClaim}>Envoyer une réclamation</Press>}
           <Press className="bt ret" onClick={toHistory}>Retour à l&apos;historique</Press>
         </div>
-      </Mx>{chat}{pick}</>
+      </Mx>{chat}{pick}{paySheet}</>
     );
   }
 
@@ -295,7 +306,7 @@ function Content() {
           : <Press className="bt rec" onClick={openClaim}>Envoyer une réclamation</Press>}
         <Press className="bt ret" onClick={toHistory}>Retour à l&apos;historique</Press>
       </div>
-    </Mx>{chat}{pick}</>
+    </Mx>{chat}{pick}{paySheet}</>
   );
 }
 
