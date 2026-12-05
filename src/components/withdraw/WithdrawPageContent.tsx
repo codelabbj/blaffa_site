@@ -255,7 +255,7 @@ export default function Withdraw() {
               <div className="wko">⚠ Le solde disponible sur <b>{netLabel(network)}</b> est insuffisant pour le moment.<br />Patientez ou choisissez un autre réseau.</div>
             ) : amountOk ? <div className="wok">✓ Montant accepté</div>
               : balanceShort ? <div className="wko">⚠ <b>{`Solde insuffisant sur ${netLabel(network)}.`}</b> Le maximum possible maintenant est de <b>{`${spaced(max)} XOF`}</b>.{altNets.length > 0 ? <><br />Choisissez un autre réseau ci-dessous.</> : <><br />Réessayez plus tard ou baissez le montant.</>}</div>
-              : tooHigh ? <div className="wko">⚠ <b>Montant trop élevé.</b> Le maximum est de <b>{`${spaced(max)} XOF`}</b>.<br />Faites plusieurs retraits pour obtenir la somme voulue.</div>
+              : tooHigh ? <div className="wko">⚠ <b>Montant trop élevé.</b> Le maximum est de <b>{`${spaced(max)} XOF`}</b>.</div>
                 : tooLow ? <div className="wko">⚠ <b>Montant trop bas.</b> Le minimum est de <b>{`${spaced(min)} XOF`}</b>.</div> : null}
           </div>
           <div style={{ padding: amountOk ? '13px 15px 0' : '12px 15px 0' }}>
