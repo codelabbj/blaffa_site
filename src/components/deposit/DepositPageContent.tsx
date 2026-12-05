@@ -140,22 +140,13 @@ export default function Deposits() {
   }, [platform, network]);
   const amountOk = value >= limits.min && value <= limits.max;
 
-  const press = useCallback((k: string) => {
-    setAmount((prev) => {
-      if (k === 'del') return prev.slice(0, -1);
-      const next = (prev + k).replace(/^0+/, '');
-      return next.length > MAX_DIGITS ? prev : next;
-    });
-  }, []);
-  useEffect(() => {
-    if (step !== 'amount') return;
-    const onKey = (e: KeyboardEvent) => {
-      if (/^\d$/.test(e.key)) press(e.key);
-      else if (e.key === 'Backspace') press('del');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [step, press]);
+  // Saisie au clavier numérique du téléphone (plus de pavé à l'écran).
+  const onAmount = (raw: string) => setAmount(raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_DIGITS));
+  const amountInput = (cls: string, color?: string) => (
+    <input className={`n amtin ${cls}`} inputMode="numeric" pattern="[0-9]*" placeholder="0" aria-label="Montant à déposer"
+      autoComplete="off" value={amount ? spaced(value) : ''} onChange={(e) => onAmount(e.target.value)}
+      style={{ width: `${Math.max(1, (amount ? spaced(value) : '0').length * 0.62 + 0.15)}em`, color }} />
+  );
 
   const submit = async () => {
     if (!platform || !network || !phone || !amountOk || busy) return;
@@ -269,14 +260,6 @@ export default function Deposits() {
     const aTile = appTile(platform);
     const wave = netKey(network) === 'wave';
     const nTile = netTile(network, wave ? 'w' : null);
-    const pad = (
-      <div className="pad">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => <Press key={k} className="k" onClick={() => press(k)}>{k}</Press>)}
-        <Press className="k alt" onClick={() => press('000')}>000</Press>
-        <Press className="k" onClick={() => press('0')}>0</Press>
-        <Press className="k alt" aria-label="Effacer" onClick={() => press('del')}>⌫</Press>
-      </div>
-    );
     // Moov : écran dédié (maquette 13)
     if (netKey(network) === 'moov') {
       return (
@@ -287,9 +270,9 @@ export default function Deposits() {
             <div className="mz">
               <div className="q">{`Combien voulez-vous déposer sur ${appLabel(platform)} ?`}</div>
               <div className="flab">MONTANT À DÉPOSER</div>
-              <div className={`field ${tooLow || tooHigh ? 'ko' : ''}`} aria-live="polite">
-                <span className="n" style={tooLow || tooHigh ? { color: '#9c1f1e' } : value ? undefined : { color: '#c3cde0' }}>{spaced(value)}</span><span className="car" style={tooLow || tooHigh ? { background: '#d8302f' } : undefined} /><span className="c2">FCFA</span>
-              </div>
+              <label className={`field ${tooLow || tooHigh ? 'ko' : ''}`} aria-live="polite">
+                {amountInput('', tooLow || tooHigh ? '#9c1f1e' : undefined)}<span className="c2">FCFA</span>
+              </label>
               <div className="lim">{`${netName} : de `}<b>{spaced(limits.min)}</b> à <b>{`${spaced(limits.max)} FCFA`}</b></div>
               {tooLow && <div className="fb ko">{`⚠ Trop peu — un paiement ${netName} commence à ${spaced(limits.min)} FCFA`}</div>}
               {tooHigh && <div className="fb ko">{`⚠ C'est trop — déposez au plus ${spaced(limits.max)} FCFA`}</div>}
@@ -299,7 +282,6 @@ export default function Deposits() {
               <div className="vsr"><span className="n">i</span><span className="x">Sur <b>{netName}</b>, aucun paiement n&apos;est possible <b>{`en dessous de ${spaced(limits.min)} FCFA`}</b>. Augmentez le montant pour continuer.</span></div>
             </div>
             {notices.map((n, i) => <div key={i} className="fb" style={{ margin: '9px 16px 0', background: n.bg, color: n.fg }}>{n.text}</div>)}
-            <div className="m07" style={{ marginTop: 'auto' }}>{pad}</div>
             <div style={{ padding: '11px 16px 15px' }}><Press className={`wbt ${amountOk ? '' : 'off'}`} off={!amountOk} onClick={() => go('confirm')}>Continuer</Press></div>
           </div>
         </Mx>
@@ -311,13 +293,13 @@ export default function Deposits() {
         <MPrg label="Montant" step={5} />
         <div className="ask">
           <h2>Quel montant voulez-vous<br />{`déposer sur ${appLabel(platform)} ?`}</h2>
-          <div className="sub">👇 Tapez le montant avec le clavier en bas</div>
+          <div className="sub">👇 Touchez le champ pour saisir le montant</div>
         </div>
         <div className="fwrap">
           <div className="flab">MONTANT À DÉPOSER</div>
-          <div className="field" style={tooLow || tooHigh ? { borderColor: '#e0393e', boxShadow: '0 0 0 4px rgba(224,57,62,.1)' } : undefined} aria-live="polite">
-            <span className={`n ${value ? '' : 'off'}`}>{spaced(value)}</span><span className="car" style={tooLow || tooHigh ? { background: '#e0393e' } : undefined} /><span className="c">FCFA</span>
-          </div>
+          <label className="field" style={tooLow || tooHigh ? { borderColor: '#e0393e', boxShadow: '0 0 0 4px rgba(224,57,62,.1)' } : undefined} aria-live="polite">
+            {amountInput('')}<span className="c">FCFA</span>
+          </label>
           {!value && (
             <div className="limits"><span>Minimum <b>{`${spaced(limits.min)} FCFA`}</b></span><span>Maximum <b>{`${spaced(limits.max)} FCFA`}</b></span></div>
           )}
@@ -335,7 +317,6 @@ export default function Deposits() {
           <div className="pr"><div className="lg x" style={aTile.style}>{aTile.text}</div><div className="m"><div className="t">{`VOUS RECEVEZ SUR ${appLabel(platform)}`}</div><div className="d">{betId}</div></div><div className={`am ${amountOk ? 'in' : ''}`}>{amountOk ? `+${spaced(received)}` : '—'}</div></div>
         </div>
         {notices.map((n, i) => <div key={i} className="fb" style={{ margin: '9px 16px 0', background: n.bg, color: n.fg }}>{n.text}</div>)}
-        {pad}
         <div className="btns"><Press className={`bt ${amountOk ? '' : 'off'}`} off={!amountOk} onClick={() => go('confirm')}>Continuer</Press></div>
       </Mx>
     );

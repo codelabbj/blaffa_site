@@ -752,3 +752,8 @@
 /* Écran de paiement affiché en bottom sheet au-dessus du détail */
 .paysheet .mx, .paysheet .mx .phone { min-height: 0; padding-top: 0; padding-bottom: 0; }
 .paysheet .mx .phone { padding-bottom: 12px; }
+
+/* Montant du dépôt : saisie native (clavier numérique du téléphone) */
+.mx .field input.amtin { font-family: inherit; padding: 0; margin: 0; border: 0; outline: none; background: none; text-align: center; min-width: .7em; max-width: 100%; caret-color: #1f4fd8; font-variant-numeric: tabular-nums; }
+.mx .field input.amtin::placeholder { color: #c3cde0; opacity: 1; }
+.mx .field { cursor: text; }
