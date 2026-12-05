@@ -133,13 +133,27 @@ export default function Deposits() {
   }, [txId, router]);
 
   const value = Number(amount || 0);
+  // Solde de notre caisse sur la plateforme de pari (dépôt maximum possible maintenant, bonus déduit).
+  const [balanceMax, setBalanceMax] = useState<number | null>(null);
+  const platformId = platform?.id;
+  useEffect(() => {
+    setBalanceMax(null);
+    if (!platformId) return;
+    let live = true;
+    api.get(`/blaffa/app-balance/${encodeURIComponent(String(platformId))}/`)
+      .then(({ data }) => { if (live && typeof data?.max_deposit === 'number') setBalanceMax(data.max_deposit); })
+      .catch(() => { /* solde inconnu : on ne bloque pas */ });
+    return () => { live = false; };
+  }, [platformId]);
   const limits = useMemo(() => {
     const appMin = Number(platform?.minimun_deposit) || DEFAULT_MIN;
     const appMax = Number(platform?.max_deposit) || 1000000;
     const netMin = Number(network?.minimum_deposit) || (netKey(network) === 'moov' ? 505 : 0);
     const netMax = Number(network?.maximum_deposit) || Infinity;
-    return { min: Math.max(appMin, netMin), max: Math.min(appMax, netMax), byNetwork: netMin > appMin || netMax < appMax };
-  }, [platform, network]);
+    const base = Math.min(appMax, netMax);
+    const byBalance = balanceMax !== null && balanceMax < base;
+    return { min: Math.max(appMin, netMin), max: byBalance ? (balanceMax as number) : base, byNetwork: netMin > appMin || netMax < appMax, byBalance };
+  }, [platform, network, balanceMax]);
   const amountOk = value >= limits.min && value <= limits.max;
 
   // Saisie au clavier numérique du téléphone (plus de pavé à l'écran).
@@ -253,6 +267,11 @@ export default function Deposits() {
     const tooHigh = value > limits.max;
     const bonus = Number(platform.deposit_bonus_percent) || 0;
     const received = Math.floor(value * (1 + bonus / 100));
+    const balanceText = (max: number) => !limits.byBalance
+      ? `⚠ C'est trop — déposez au plus ${spaced(max)} FCFA`
+      : max < limits.min
+        ? `⚠ Les dépôts sur ${appLabel(platform)} sont momentanément indisponibles. Réessayez plus tard.`
+        : `⚠ Solde ${appLabel(platform)} insuffisant pour ce montant — déposez au plus ${spaced(max)} FCFA pour le moment.`;
     // Messages du backend, comme l'ancien écran : réseau, consigne (tape_code), plateforme.
     const notices = [
       { text: network.deposit_message, bg: '#eff4fe', fg: '#24407e' },
@@ -277,7 +296,7 @@ export default function Deposits() {
               </label>
               <div className="lim">{`${netName} : de `}<b>{spaced(limits.min)}</b> à <b>{`${spaced(limits.max)} FCFA`}</b></div>
               {tooLow && <div className="fb ko">{`⚠ Trop peu — un paiement ${netName} commence à ${spaced(limits.min)} FCFA`}</div>}
-              {tooHigh && <div className="fb ko">{`⚠ C'est trop — déposez au plus ${spaced(limits.max)} FCFA`}</div>}
+              {tooHigh && <div className="fb ko">{balanceText(limits.max)}</div>}
               {amountOk && <div className="fb ok">✓ Vous pouvez continuer</div>}
             </div>
             <div className="vsteps" style={{ marginTop: 12 }}>
@@ -306,7 +325,7 @@ export default function Deposits() {
             <div className="limits"><span>Minimum <b>{`${spaced(limits.min)} FCFA`}</b></span><span>Maximum <b>{`${spaced(limits.max)} FCFA`}</b></span></div>
           )}
           {tooLow && <div className="fb ko">{`⚠ C'est trop peu — déposez au moins ${spaced(limits.min)} FCFA`}</div>}
-          {tooHigh && <div className="fb ko">{`⚠ C'est trop — déposez au plus ${spaced(limits.max)} FCFA`}</div>}
+          {tooHigh && <div className="fb ko">{balanceText(limits.max)}</div>}
           {amountOk && <div className="fb ok">✓ Vous pouvez continuer</div>}
         </div>
         <div className="cl">OU CHOISISSEZ UN MONTANT</div>
