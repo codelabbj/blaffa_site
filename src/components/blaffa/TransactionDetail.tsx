@@ -108,6 +108,18 @@ function Content() {
     if (e.kind === 'transaction' && String((e.transaction as { id?: unknown }).id) === String(id)) load();
   }), [id, load]);
   useEffect(() => { if (full && state !== 'pending') setPaying(false); }, [full, state]);
+  // Bottom sheet de paiement ouvert : le bouton « retour » (Android / navigateur) le ferme et laisse sur le détail.
+  const sheetOpen = paying && isDeposit && state === 'pending';
+  useEffect(() => {
+    if (!sheetOpen) return;
+    window.history.pushState({ ...(window.history.state || {}), paysheet: 1 }, '');
+    const onPop = () => setPaying(false);
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (window.history.state?.paysheet) window.history.back();
+    };
+  }, [sheetOpen]);
 
   const cancel = async () => {
     if (!tx || busy) return;

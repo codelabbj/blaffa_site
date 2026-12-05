@@ -74,7 +74,8 @@ export function StatusPill({ status, className }: { status?: string | null; clas
 
 /** Fond d'écran standard de la refonte. */
 export function Screen({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('min-h-screen bg-[var(--soft-bg)] text-[var(--ink)]', className)}>{children}</div>;
+  // Même largeur que les autres écrans (430 px centrés) : sur PC la page ne prend pas toute la largeur.
+  return <div className={cn('min-h-screen bg-[var(--soft-bg)] text-[var(--ink)]', className)}><div className="mx-auto w-full max-w-[430px]">{children}</div></div>;
 }
 
 /** En-tête sticky : retour + titre + action à droite. */
