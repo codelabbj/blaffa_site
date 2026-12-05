@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useStepHistory } from '@/components/blaffa/useStepHistory';
 import api from '@/lib/axios';
 import ConnectionError from '@/components/ConnectionError';
 import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
@@ -22,6 +23,7 @@ interface Platform {
   bonus_help_media?: string | null; bonus_help_content?: string | null;
 }
 type Step = 'platform' | 'betId' | 'network' | 'phone' | 'addPhone' | 'help' | 'details';
+const STEP_ORDER: readonly Step[] = ['platform', 'betId', 'network', 'phone', 'addPhone', 'help', 'details'];
 type Help = 'profile' | 'bonus';
 
 const DEFAULT_HELP: Record<Help, React.ReactNode[]> = {
@@ -43,7 +45,7 @@ const HELP_TITLE: Record<Help, { icon: string; row: string; sub: string; title: 
 
 export default function Withdraw() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>('platform');
+  const { step, go: goStep } = useStepHistory<Step>('platform', STEP_ORDER);
   const [platforms, setPlatforms] = useState<Platform[]>(() => filterWithdrawPlatforms(getCache<Platform[]>(CACHE_KEYS.WITHDRAW_PLATFORMS) || []));
   const [networks, setNetworks] = useState<FlowNetwork[]>(() => getCache<FlowNetwork[]>(CACHE_KEYS.WITHDRAW_NETWORKS) || []);
   const [savedIds, setSavedIds] = useState<SavedId[]>(() => getCache<SavedId[]>(CACHE_KEYS.SAVED_IDS) || []);
@@ -122,7 +124,7 @@ export default function Withdraw() {
     && ((others[String(n.id)] ?? -1) >= Math.max(value, min) || serverAlts.includes(String(n.id)))) : [];
   const codeOk = code.trim().length >= 3;
 
-  const go = (s: Step) => { setError(''); setStep(s); };
+  const go = (s: Step) => { setError(''); goStep(s); };
 
   const selectNetwork = (n: FlowNetwork) => {
     setNetwork(n);

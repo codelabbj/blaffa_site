@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useStepHistory } from '@/components/blaffa/useStepHistory';
 import api from '@/lib/axios';
 import ConnectionError from '@/components/ConnectionError';
 import { getCache, setCache, CACHE_KEYS } from '@/lib/cache';
@@ -27,6 +28,7 @@ interface DepositTx {
   ussd_code?: string | null; transaction_link?: string | null; payment_phone?: string | null;
 }
 type Step = 'platform' | 'betId' | 'network' | 'phone' | 'addPhone' | 'amount' | 'confirm' | 'initiated';
+const STEP_ORDER: readonly Step[] = ['platform', 'betId', 'network', 'phone', 'addPhone', 'amount', 'confirm', 'initiated'];
 
 const CHIPS = [500, 1000, 2000, 5000, 10000];
 const DEFAULT_MIN = 300;
@@ -40,7 +42,7 @@ const PAY_BG: Record<string, React.CSSProperties | undefined> = {
 
 export default function Deposits() {
   const router = useRouter();
-  const [step, setStep] = useState<Step>('platform');
+  const { step, go: goStep, setStep } = useStepHistory<Step>('platform', STEP_ORDER);
   const [platforms, setPlatforms] = useState<Platform[]>(() => filterDepositPlatforms(getCache<Platform[]>(CACHE_KEYS.DEPOSIT_PLATFORMS) || []));
   const [networks, setNetworks] = useState<FlowNetwork[]>(() => getCache<FlowNetwork[]>(CACHE_KEYS.DEPOSIT_NETWORKS) || []);
   const [savedIds, setSavedIds] = useState<SavedId[]>(() => getCache<SavedId[]>(CACHE_KEYS.SAVED_IDS) || []);
@@ -228,7 +230,7 @@ export default function Deposits() {
     }
   };
 
-  const go = (s: Step) => { setError(''); setStep(s); };
+  const go = (s: Step) => { setError(''); goStep(s); };
 
   if (offline) return <BxScreen><BxHeader title="Dépôt" onBack={() => router.push('/dashboard')} /><ConnectionError onRetry={init} /></BxScreen>;
 
