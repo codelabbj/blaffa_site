@@ -264,6 +264,8 @@ function Content() {
         {state === 'failed' && <div className="note" style={{ background: '#fdecec', border: '1.5px solid #f3c6c6', color: '#7e2220', textAlign: 'center' }}>{tx.error_message && tx.error_message.length < 140 ? tx.error_message : "Ce retrait n'a pas abouti."}</div>}
         <div className="card">
           {app && <WRow label="Plateforme" value={app} />}
+          {net && <WRow label="Réseau" value={net} />}
+          {phone && <WRow label="Numéro" value={phone} />}
           {tx.withdriwal_code && <WRow label="Code de retrait" value={tx.withdriwal_code} mono />}
           <WRow label="Date" value={receiptDate(tx.created_at)} />
           <WRow label="Référence" value={tx.reference} mono />
