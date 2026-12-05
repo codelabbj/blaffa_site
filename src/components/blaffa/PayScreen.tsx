@@ -34,8 +34,9 @@ export default function PayScreen(props: Props) {
   const { tx } = props;
   const key = netKey(tx.network);
   if (isWavePay(tx)) return <WavePay {...props} />;
-  // SUPER PRO (retrait lancé sur le téléphone du client) ou réseau sans lien : le client confirme sur son téléphone.
-  if (key === 'orange' && !tx.transaction_link && (tx.api === 'superpro' || tx.network?.payment_by_link === false)) return payUssd(tx) ? <UssdPay {...props} /> : <PushPay {...props} />;
+  // Réseau sans paiement par lien (payment_by_link décoché) : le client confirme sur son téléphone.
+  // Connect ou SUPER PRO : même lien et même code USSD (réglages BetPay).
+  if (key === 'orange' && !tx.transaction_link && tx.network?.payment_by_link === false) return payUssd(tx) ? <UssdPay {...props} /> : <PushPay {...props} />;
   if (key === 'orange' || tx.transaction_link) {
     if (key === 'orange' && !tx.transaction_link && payUssd(tx)) return <UssdPay {...props} />;
     return <LinkPay {...props} />;
