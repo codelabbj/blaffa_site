@@ -59,6 +59,9 @@ export default function Withdraw() {
   const [phone, setPhone] = useState<SavedPhone | null>(null);
   const [editing, setEditing] = useState<SavedPhone | null>(null);
   const [networkMax, setNetworkMax] = useState<number | null>(null);
+  // Soldes des autres réseaux (SUPER PRO) et réseaux proposés par le serveur quand le solde manque.
+  const [others, setOthers] = useState<Record<string, number>>({});
+  const [serverAlts, setServerAlts] = useState<string[]>([]);
   const [help, setHelp] = useState<Help | null>(null);
   const [amount, setAmount] = useState('');
   const [code, setCode] = useState('');
@@ -113,6 +116,10 @@ export default function Withdraw() {
   const tooLow = value > 0 && value < min;
   const tooHigh = value > max;
   const amountOk = value > 0 && !tooLow && !tooHigh;
+  // Montant au-dessus du solde du réseau (et non de la limite de la plateforme) : « solde insuffisant ».
+  const balanceShort = networkMax !== null && networkMax < platformMax && value > networkMax;
+  const altNets = network ? networks.filter((n) => String(n.id) !== String(network.id)
+    && ((others[String(n.id)] ?? -1) >= Math.max(value, min) || serverAlts.includes(String(n.id)))) : [];
   const codeOk = code.trim().length >= 3;
 
   const go = (s: Step) => { setError(''); setStep(s); };
@@ -120,11 +127,16 @@ export default function Withdraw() {
   const selectNetwork = (n: FlowNetwork) => {
     setNetwork(n);
     setNetworkMax(null);
+    setOthers({});
+    setServerAlts([]);
     go('phone');
     api.get(`/blaffa/flashpay/devices/${encodeURIComponent(String(n.id))}/balance/`, { params: { network_id: n.id, default_amount: platformMax } })
       .then(({ data }) => {
         const balance = Number(data?.amount ?? platformMax);
         if (Number.isFinite(balance)) setNetworkMax(balance);
+        const o: Record<string, number> = {};
+        for (const x of (data?.others || []) as { network_id: string; amount: number }[]) o[String(x.network_id)] = Number(x.amount) || 0;
+        setOthers(o);
       })
       .catch(() => setNetworkMax(null));
   };
@@ -148,6 +160,8 @@ export default function Withdraw() {
       setLastNetwork('withdrawal', network.id);
       router.replace(`/transaction/detail?id=${data.id}&new=1`);
     } catch (err) {
+      const alts = (err as { response?: { data?: { alternatives?: { id: string | number }[] } } })?.response?.data?.alternatives;
+      setServerAlts(Array.isArray(alts) ? alts.map((a) => String(a.id)) : []);
       setError(apiErrorText(err));
       setBusy(false);
     }
@@ -240,6 +254,7 @@ export default function Withdraw() {
             {networkEmpty ? (
               <div className="wko">⚠ Le solde disponible sur <b>{netLabel(network)}</b> est insuffisant pour le moment.<br />Patientez ou choisissez un autre réseau.</div>
             ) : amountOk ? <div className="wok">✓ Montant accepté</div>
+              : balanceShort ? <div className="wko">⚠ <b>{`Solde insuffisant sur ${netLabel(network)}.`}</b> Le maximum possible maintenant est de <b>{`${spaced(max)} XOF`}</b>.{altNets.length > 0 ? <><br />Choisissez un autre réseau ci-dessous.</> : <><br />Réessayez plus tard ou baissez le montant.</>}</div>
               : tooHigh ? <div className="wko">⚠ <b>Montant trop élevé.</b> Le maximum est de <b>{`${spaced(max)} XOF`}</b>.<br />Faites plusieurs retraits pour obtenir la somme voulue.</div>
                 : tooLow ? <div className="wko">⚠ <b>Montant trop bas.</b> Le minimum est de <b>{`${spaced(min)} XOF`}</b>.</div> : null}
           </div>
@@ -261,6 +276,17 @@ export default function Withdraw() {
             </div>
           )}
           {error && <div className="err0" style={{ margin: '9px 15px 0' }}>{error}</div>}
+          {(balanceShort || networkEmpty || serverAlts.length > 0) && altNets.length > 0 && (
+            <div style={{ padding: '10px 15px 0' }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: '#5b6785', marginBottom: 6 }}>RÉSEAUX DISPONIBLES POUR CE MONTANT</div>
+              {altNets.map((n) => (
+                <Press key={n.id} onClick={() => selectNetwork(n)}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 7, padding: '11px 13px', borderRadius: 12, background: '#eaeffd', border: '1.5px solid #b9cbf3', color: '#1f4fd8', fontWeight: 700, fontSize: 13.5 }}>
+                  <span>{`Retirer avec ${netLabel(n)}`}</span><span>→</span>
+                </Press>
+              ))}
+            </div>
+          )}
           <div style={{ marginTop: 'auto', padding: '11px 15px 15px' }}>
             <Press className={`wbt ${amountOk && codeOk ? '' : 'off'}`} off={!amountOk || !codeOk} loading={busy} onClick={submit}>Valider le retrait</Press>
           </div>
