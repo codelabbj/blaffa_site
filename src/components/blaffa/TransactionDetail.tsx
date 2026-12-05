@@ -12,6 +12,7 @@ import {
 } from './ui';
 import PayScreen from './PayScreen';
 import ChatSheet from './ChatSheet';
+import { formatWhatsAppLink } from '@/lib/link-utils';
 
 export interface Tx {
   id: string; amount: number; reference: string; type_trans: string; status: string; created_at: string;
@@ -66,6 +67,7 @@ function Content() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [claim, setClaim] = useState<string | null>(null);
+  const [choice, setChoice] = useState<{ message: string; ai: boolean; wa: string } | null>(null);
 
   const load = useCallback(async (): Promise<void> => {
     if (!id) return setMissing(true);
@@ -137,8 +139,14 @@ function Content() {
       `Téléphone: ${tx.phone_number || 'N/A'}`,
       `ID joueur: ${tx.user_app_id || 'N/A'}`,
     ].join('\n');
-    const settings = await fetchSettings().catch(() => null);
-    if ((settings as { use_chatbot?: boolean } | null)?.use_chatbot) setClaim(message);
+    const settings = (await fetchSettings().catch(() => null)) as {
+      use_chatbot?: boolean; use_whatsapp?: boolean; whatsapp_phone?: string; whatsapp_phone_indi?: string;
+    } | null;
+    const ai = Boolean(settings?.use_chatbot);
+    const wa = settings?.use_whatsapp && settings.whatsapp_phone
+      ? `${formatWhatsAppLink(settings.whatsapp_phone_indi || '', settings.whatsapp_phone)}?text=${encodeURIComponent(message)}` : '';
+    // L'utilisateur choisit : Assistance IA (recommandé) ou WhatsApp — même message pré-rempli.
+    if (ai || wa) setChoice({ message, ai, wa });
     else {
       try { sessionStorage.setItem(CLAIM_STORAGE_KEY, message); } catch { /* ignore */ }
       router.push('/contact?open=form');
@@ -176,6 +184,39 @@ function Content() {
   const phone = spacedPhone(tx.phone_number, tx.network?.indication);
   const cancelled = status === 'cancel' || status === 'canceled';
 
+  const pick = choice && (
+    <div className="fixed inset-0 z-[60] flex flex-col justify-end bg-black/40 animate-in fade-in duration-200" onClick={() => setChoice(null)}>
+      <div className="mx-auto w-full max-w-lg rounded-t-[28px] bg-white px-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-3 shadow-2xl animate-in slide-in-from-bottom-10 duration-300" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-[#dfe5f0]" />
+        <p className="text-[18px] font-extrabold text-[#0f1b3d]">Envoyer une réclamation</p>
+        <p className="mb-4 mt-1 text-[13.5px] text-[#5b6785]">Choisissez comment nous contacter. Les détails de la transaction sont déjà remplis.</p>
+        {choice.ai && (
+          <Press className="mb-3 flex items-center gap-3 rounded-2xl border-2 border-[#1f4fd8] bg-[#eaeffd] p-4" onClick={() => { setClaim(choice.message); setChoice(null); }}>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1f4fd8] text-[22px]">🤖</span>
+            <span className="flex-1">
+              <span className="flex items-center gap-2 text-[15.5px] font-bold text-[#0f1b3d]">Assistance IA
+                <span className="rounded-full bg-[#1f4fd8] px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">Recommandé</span>
+              </span>
+              <span className="block text-[12.5px] text-[#5b6785]">Réponse immédiate, 24h/24</span>
+            </span>
+            <span className="text-[18px] text-[#1f4fd8]">›</span>
+          </Press>
+        )}
+        {choice.wa && (
+          <a href={choice.wa} target="_blank" rel="noopener noreferrer" onClick={() => setChoice(null)} className="mb-3 flex items-center gap-3 rounded-2xl border border-[#dfe5f0] bg-white p-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#e7f8ee]"><img src="/whatsapp.png" width={24} height={24} alt="" /></span>
+            <span className="flex-1">
+              <span className="block text-[15.5px] font-bold text-[#0f1b3d]">WhatsApp</span>
+              <span className="block text-[12.5px] text-[#5b6785]">Écrire à un conseiller</span>
+            </span>
+            <span className="text-[18px] text-[#5b6785]">›</span>
+          </a>
+        )}
+        <Press className="mt-1 block py-3 text-center text-[14.5px] font-semibold text-[#5b6785]" onClick={() => setChoice(null)}>Annuler</Press>
+      </div>
+    </div>
+  );
+
   const chat = claim !== null && (
     <ChatSheet onClose={() => setClaim(null)} subtitle="Réclamation pour cette transaction" pageKey="transaction_detail" route="/transaction/detail" screenTitle="Réclamation transaction" initialMessage={claim} />
   );
@@ -210,7 +251,7 @@ function Content() {
           {state !== 'pending' && <Press className="bt rec" onClick={openClaim}>Envoyer une réclamation</Press>}
           <Press className="bt ret" onClick={toHistory}>Retour à l&apos;historique</Press>
         </div>
-      </Mx>{chat}</>
+      </Mx>{chat}{pick}</>
     );
   }
 
@@ -254,7 +295,7 @@ function Content() {
           : <Press className="bt rec" onClick={openClaim}>Envoyer une réclamation</Press>}
         <Press className="bt ret" onClick={toHistory}>Retour à l&apos;historique</Press>
       </div>
-    </Mx>{chat}</>
+    </Mx>{chat}{pick}</>
   );
 }
 
