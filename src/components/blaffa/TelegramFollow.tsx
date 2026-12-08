@@ -28,3 +28,15 @@ export default function TelegramFollow({ className = '' }: { className?: string 
     </a>
   );
 }
+
+/** Même format que les boutons .bt des écrans de détail (.btns). */
+export function TelegramButton() {
+  return (
+    <a href={BLAFFA_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="bt tg">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>
+        <path d="M21.94 4.66a1.1 1.1 0 0 0-1.5-1.2L2.9 10.2c-1.03.4-1.02 1.86.02 2.24l4.3 1.56 1.66 5.2c.24.75 1.2.97 1.75.4l2.4-2.46 4.42 3.25c.7.52 1.7.13 1.88-.72l2.6-13.01ZM9.6 14.1l7.7-6.8-6.07 7.94-.3 2.9-1.33-4.04Z" />
+      </svg>
+      Suivez-nous sur Telegram
+    </a>
+  );
+}

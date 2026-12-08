@@ -710,6 +710,7 @@
 .m16 .bt{border-radius:13px;padding:14px;font-size:14px;font-weight:750;text-align:center}
 .m16 .rec{background:#fff;color:var(--rouge);border:1.5px solid #f4cdcd}
 .m16 .ret{background:var(--b-clair);color:var(--b-fonce)}
+.m14 .tg,.m16 .tg{background:linear-gradient(145deg,#3fb4ee,#1c8fd0);color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px}
 .m16 .prim{background:linear-gradient(135deg,var(--b),var(--b-fonce));color:#fff;box-shadow:0 8px 18px rgba(31,79,216,.26)}
 
 .mx .phone { width: 100%; max-width: 430px; margin: 0 auto; min-height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
