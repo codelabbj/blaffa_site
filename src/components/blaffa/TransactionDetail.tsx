@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import TelegramFollow from '@/components/blaffa/TelegramFollow';
 import { useRouter, useSearchParams } from 'next/navigation';
 import api from '@/lib/axios';
 import { getCache, CACHE_KEYS } from '@/lib/cache';
@@ -276,6 +277,7 @@ function Content() {
           {state !== 'pending' && <Press className="bt rec" onClick={openClaim}>Envoyer une réclamation</Press>}
           <Press className="bt ret" onClick={toHistory}>Retour à l&apos;historique</Press>
         </div>
+        <TelegramFollow className="mx-4 mt-3" />
       </Mx>{chat}{pick}{paySheet}</>
     );
   }
@@ -320,6 +322,7 @@ function Content() {
           : <Press className="bt rec" onClick={openClaim}>Envoyer une réclamation</Press>}
         <Press className="bt ret" onClick={toHistory}>Retour à l&apos;historique</Press>
       </div>
+      <TelegramFollow className="mx-4 mt-3" />
     </Mx>{chat}{pick}{paySheet}</>
   );
 }

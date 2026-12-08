@@ -43,12 +43,15 @@ export default function NotificationChannelDialog() {
         const telegramConnected = Boolean(
           user?.telegram_verified || user?.user_telegram_username
         );
+        const smsConnected = Boolean(user?.sms_verified);
 
-        if (whatsappConnected || telegramConnected) return;
+        // Un seul canal connecté (WhatsApp, Telegram ou SMS) suffit : on ne redemande plus.
+        if (whatsappConnected || telegramConnected || smsConnected) return;
 
         const needWhatsapp = Boolean(settings?.use_whatsapp);
         const needTelegram = Boolean(settings?.use_telegram);
-        if (!needWhatsapp && !needTelegram) return;
+        const needSms = Boolean(settings?.use_sms);
+        if (!needWhatsapp && !needTelegram && !needSms) return;
 
         setOpen(true);
       } catch (err) {

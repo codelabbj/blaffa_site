@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import TelegramFollow from '@/components/blaffa/TelegramFollow';
 import Head from 'next/head';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
@@ -155,6 +156,8 @@ export default function Profile() {
         <Card className="p-4">
           <NotificationChannelsPanel mode="profile" showHeader onStatusChange={refreshChannelStatus} />
         </Card>
+
+        <TelegramFollow />
 
         <section>
           <SectionTitle>Compte</SectionTitle>
