@@ -275,7 +275,6 @@ function Content() {
         {state !== 'pending' && <div className="note bleu">{state === 'ok' ? "Vous n'avez rien reçu ? " : 'Un problème ? '}Envoyez-nous une <b>réclamation</b>, on vérifie tout de suite.</div>}
         <div className="btns">
           {state !== 'pending' && <Press className="bt rec" onClick={openClaim}>Envoyer une réclamation</Press>}
-          <Press className="bt ret" onClick={toHistory}>Retour à l&apos;historique</Press>
           <TelegramButton />
         </div>
       </Mx>{chat}{pick}{paySheet}</>
@@ -320,7 +319,6 @@ function Content() {
         {state === 'pending' && isDeposit
           ? <Press className="bt pay" onClick={() => setPaying(true)}>{`Continuer avec ${netStyle(tx.network).short} →`}</Press>
           : <Press className="bt rec" onClick={openClaim}>Envoyer une réclamation</Press>}
-        <Press className="bt ret" onClick={toHistory}>Retour à l&apos;historique</Press>
         <TelegramButton />
       </div>
     </Mx>{chat}{pick}{paySheet}</>
