@@ -21,6 +21,14 @@ const amountX = (tx: Tx) => `${spaced(tx.amount)} XOF`;
 
 const dial = (code: string) => { window.location.href = `tel:${code.replace(/#/g, '%23')}`; };
 
+/** Android : ouvre l'app Wave (package com.wave.personal) ; Play Store si elle n'est pas installée. */
+const WAVE_PKG = 'com.wave.personal';
+const isAndroid = () => typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
+const openWave = () => {
+  const store = encodeURIComponent(`https://play.google.com/store/apps/details?id=${WAVE_PKG}`);
+  window.location.href = `intent://#Intent;package=${WAVE_PKG};S.browser_fallback_url=${store};end`;
+};
+
 
 /** Choisit l'écran de paiement selon le réseau (Wave, MTN, Orange, Moov). */
 export default function PayScreen(props: Props) {
@@ -52,8 +60,13 @@ function WavePay({ tx, left, busy, error, onBack, onCancel, sheet }: Props) {
         <div className="amt"><div className="n">{spaced(tx.amount)}<small>FCFA</small></div><div className="ex">Ni plus, ni moins</div></div>
         <div className="numlab">AU NUMÉRO WAVE DE BLAFFA</div>
         <div className="num"><div className="v">{target}</div></div>
-        <Press className={`copy ${copied ? 'done' : ''}`} onClick={async () => setCopied(await copyText(String(tx.payment_phone)))}>
-          {copied ? '✓ Numéro copié !' : '⧉ Appuyez pour copier le numéro'}
+        <Press className={`copy ${copied ? 'done' : ''}`} onClick={async () => {
+          const ok = await copyText(String(tx.payment_phone));
+          // Déjà copié sur Android : le bouton vert ouvre Wave.
+          if (copied && isAndroid()) { openWave(); return; }
+          setCopied(ok);
+        }}>
+          {copied ? (isAndroid() ? 'Ouvrir Wave →' : '✓ Numéro copié !') : '⧉ Appuyez pour copier le numéro'}
         </Press>
       </div>
       <div className="steps">
