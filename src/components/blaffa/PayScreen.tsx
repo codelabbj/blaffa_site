@@ -21,12 +21,17 @@ const amountX = (tx: Tx) => `${spaced(tx.amount)} XOF`;
 
 const dial = (code: string) => { window.location.href = `tel:${code.replace(/#/g, '%23')}`; };
 
-/** Android : ouvre l'app Wave (package com.wave.personal) ; Play Store si elle n'est pas installée. */
+/**
+ * Android : ouvre l'app Wave (package com.wave.personal) ; Play Store si elle n'est pas installée.
+ * Chrome n'ouvre que les écrans qu'une app déclare pour des liens : un intent avec le seul
+ * package retombe sur le Play Store. On passe donc par https://pay.wave.com, domaine relié
+ * à com.wave.personal (pay.wave.com/.well-known/assetlinks.json).
+ */
 const WAVE_PKG = 'com.wave.personal';
 const isAndroid = () => typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent);
 const openWave = () => {
   const store = encodeURIComponent(`https://play.google.com/store/apps/details?id=${WAVE_PKG}`);
-  window.location.href = `intent://#Intent;package=${WAVE_PKG};S.browser_fallback_url=${store};end`;
+  window.location.href = `intent://pay.wave.com/#Intent;scheme=https;package=${WAVE_PKG};S.browser_fallback_url=${store};end`;
 };
 
 
