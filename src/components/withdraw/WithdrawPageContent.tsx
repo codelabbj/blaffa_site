@@ -149,7 +149,7 @@ export default function Withdraw() {
     setBusy(true);
     setError('');
     try {
-      const { data } = await api.post(`/blaffa/transaction/v3?country_code=${network.country_code?.toLowerCase() || 'ci'}`, {
+      const { data } = await api.post(`/blaffa/transaction/v2?country_code=${network.country_code?.toLowerCase() || 'ci'}`, {
         type_trans: 'withdrawal',
         withdriwal_code: code.trim(),
         phone_number: localPhone(phone.phone, network.indication),

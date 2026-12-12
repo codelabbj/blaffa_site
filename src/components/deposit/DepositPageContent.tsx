@@ -169,7 +169,7 @@ export default function Deposits() {
     setBusy(true);
     setError('');
     try {
-      const { data } = await api.post<DepositTx>(`/blaffa/transaction/v3?country_code=${network.country_code?.toLowerCase() || 'ci'}`, {
+      const { data } = await api.post<DepositTx>(`/blaffa/transaction/v2?country_code=${network.country_code?.toLowerCase() || 'ci'}`, {
         type_trans: 'deposit',
         amount: value,
         app_id: platform.id,
